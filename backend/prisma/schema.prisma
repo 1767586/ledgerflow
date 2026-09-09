@@ -1,0 +1,186 @@
+// Prisma schema for LedgerFlow (jizhang) — 阶段 1 基线
+// 模型定义严格遵循 REQUIREMENTS.md v1.2 §3.2。
+// 本文件已在阶段 1 完整落地，阶段 2/3/4 不再调整模型结构；如需调整需先回到需求文档评审。
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// 用户与认证
+// ============================================================
+
+model User {
+  id            Int            @id @default(autoincrement())
+  username      String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+  accounts      Account[]
+  categories    Category[]
+  tags          Tag[]
+  transactions  Transaction[]
+  budgets       Budget[]
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ============================================================
+// 账户
+// ============================================================
+
+model Account {
+  id             Int           @id @default(autoincrement())
+  userId         Int
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String // <= 32 字符
+  type           AccountType
+  initialBalance Decimal       @db.Decimal(12, 2)
+  currentBalance Decimal       @db.Decimal(12, 2)
+  note           String? // <= 200 字符
+  enabled        Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+  transactions   Transaction[]
+
+  @@index([userId])
+  @@index([userId, enabled])
+}
+
+enum AccountType {
+  CASH // 现金
+  BANK_CARD // 银行卡
+  E_WALLET // 电子钱包
+  CREDIT_CARD // 信用卡
+}
+
+// ============================================================
+// 分类（最多两级）
+// ============================================================
+
+model Category {
+  id           Int           @id @default(autoincrement())
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String // <= 16 字符
+  type         CategoryType
+  parentId     Int?
+  parent       Category?     @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children     Category[]    @relation("CategoryHierarchy")
+  system       Boolean       @default(false) // 系统预置标识
+  enabled      Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@index([userId, type])
+  @@index([parentId])
+  // v1.2：仅对 parentId 非空的二级分类生效；根级分类（parentId IS NULL）的重名由服务层兜底（REQUIREMENTS §9.2）
+  @@unique([userId, type, name, parentId], name: "uniq_category_sibling_with_parent")
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+// ============================================================
+// 标签
+// ============================================================
+
+model Tag {
+  id              Int              @id @default(autoincrement())
+  userId          Int
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String // <= 20 字符，user 范围内唯一
+  enabled         Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+  transactionTags TransactionTag[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+// ============================================================
+// 账目
+// ============================================================
+
+model Transaction {
+  id         Int              @id @default(autoincrement())
+  userId     Int
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       TransactionType
+  amount     Decimal          @db.Decimal(12, 2)
+  accountId  Int
+  account    Account          @relation(fields: [accountId], references: [id])
+  categoryId Int
+  category   Category         @relation(fields: [categoryId], references: [id])
+  date       DateTime         @db.Date // <= 今天
+  note       String? // <= 200 字符
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  deletedAt  DateTime?
+  tags       TransactionTag[]
+
+  @@index([userId, date])
+  @@index([userId, accountId])
+  @@index([userId, categoryId])
+  @@index([userId, type, date])
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model TransactionTag {
+  transactionId Int
+  tagId         Int
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  tag           Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([transactionId, tagId])
+  @@index([tagId])
+}
+
+// ============================================================
+// 预算（第二阶段使用，模型已在阶段 1 落地）
+// ============================================================
+
+model Budget {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+  amount     Decimal  @db.Decimal(12, 2)
+  month      String // YYYY-MM，如 "2026-09"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, categoryId, month])
+  @@index([userId, month])
+}

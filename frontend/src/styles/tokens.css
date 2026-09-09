@@ -1,0 +1,93 @@
+/**
+ * 设计令牌（CSS 变量层）
+ *
+ * 基线来源：design/DESIGN_NOTES.md §2（已含阶段 0.5 最终决策）
+ *   - 主色 `#0F172A`（替代 DESIGN.md YAML 的 `#000000`）
+ *   - 预算阈值 80% / 100%（替代设计稿 85%）
+ *   - 负余额中文文案 "已透支" / "余额为负"
+ *
+ * 本文件**不**复制 Stitch HTML；仅承载令牌值，供 AntD ConfigProvider
+ * 与业务组件引用。
+ */
+
+:root {
+  /* ---------- 主色（最终基线 #0F172A） ---------- */
+  --color-primary: #0f172a;
+  --color-primary-hover: #1e293b;
+  --color-primary-active: #020617;
+  --color-primary-container: #131b2e;
+  --color-on-primary: #ffffff;
+
+  /* ---------- 次色 ---------- */
+  --color-secondary: #2563eb;
+  --color-secondary-container: #316bf3;
+  --color-on-secondary: #ffffff;
+
+  /* ---------- 第三色（增长） ---------- */
+  --color-tertiary: #10b981;
+
+  /* ---------- 财务语义色 ---------- */
+  --color-finance-income: #059669;
+  --color-finance-income-bg: #ecfdf5;
+  --color-finance-income-border: #a7f3d0;
+  --color-finance-expense: #e11d48;
+  --color-finance-expense-bg: #fff1f2;
+  --color-finance-expense-border: #fecdd3;
+  --color-finance-warning: #d97706;
+  --color-finance-warning-bg: #fffbeb;
+  --color-finance-warning-border: #fde68a;
+  --color-finance-negative-balance: #991b1b;
+
+  /* ---------- 表面 / 边框 / 文字 ---------- */
+  --color-surface-canvas: #f8fafc;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f1f5f9;
+  --color-surface-container: #e5eeff;
+  --color-surface-container-high: #dce9ff;
+
+  --color-border-subtle: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #45464d;
+  --color-outline: #76777d;
+
+  /* ---------- 错误 ---------- */
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+
+  /* ---------- 布局常量 ---------- */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+  --topbar-height: 64px;
+  --table-row-height: 48px;
+
+  /* ---------- 间距 ---------- */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* ---------- 圆角 ---------- */
+  --radius-sm: 0.125rem;
+  --radius-default: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* ---------- 三层阴影 ---------- */
+  --shadow-tier-1: 0 1px 3px 0 rgba(15, 23, 42, 0.04),
+    0 1px 2px -1px rgba(15, 23, 42, 0.02);
+  --shadow-tier-2: 0 4px 6px -1px rgba(15, 23, 42, 0.07),
+    0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-tier-3: 0 20px 25px -5px rgba(15, 23, 42, 0.12),
+    0 8px 10px -6px rgba(15, 23, 42, 0.08);
+
+  /* ---------- 字体 ---------- */
+  --font-headline: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-numeric: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+}
