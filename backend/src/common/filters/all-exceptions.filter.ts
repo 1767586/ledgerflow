@@ -6,9 +6,9 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { Request, Response } from 'express';
 import { BusinessCode, BusinessCodeValue } from '../response/api-response.dto';
-import { Prisma } from '@prisma/client';
 
 interface ErrorBody {
   code: BusinessCodeValue;

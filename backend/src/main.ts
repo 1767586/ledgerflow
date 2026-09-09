@@ -1,18 +1,21 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ResponseInterceptor } from './common/response/response.interceptor';
 
 /**
- * 应用入口：阶段 1 装配
+ * 应用入口：阶段 2 装配
  *   - 全局前缀 /api/v1（健康检查 /health 排除）
  *   - 全局 ValidationPipe：whitelist + forbidNonWhitelisted + transform
  *   - 全局响应拦截器：包成 { code, message, data } 信封
  *   - 全局异常过滤器：所有异常转统一信封
+ *   - 全局 JWT 守卫（JwtAuthGuard）：通过 APP_GUARD 注册，@Public() 标记放行
  *   - CORS：credentials=true；origin 从 CORS_ORIGIN 解析（逗号分隔），**禁止 ***
- *   - Swagger：/api/v1/docs
+ *   - cookieParser：用于解析 Refresh Cookie
+ *   - Swagger：/api/v1/docs，Bearer + Cookie 两种鉴权方式
  */
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
@@ -41,7 +44,10 @@ async function bootstrap(): Promise<void> {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  // 3. 全局 ValidationPipe（REQUIREMENTS §9.1）
+  // 3. cookieParser：用于读取 Refresh Cookie
+  app.use(cookieParser());
+
+  // 4. 全局 ValidationPipe（REQUIREMENTS §9.1）
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -51,23 +57,24 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  // 4. 统一响应 / 异常（REQUIREMENTS §8.2 / §8.3）
+  // 5. 统一响应 / 异常（REQUIREMENTS §8.2 / §8.3）
   app.useGlobalInterceptors(new ResponseInterceptor());
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // 5. Swagger（REQUIREMENTS §2.5 / §8.4）
+  // 6. Swagger（REQUIREMENTS §2.5 / §8.4）
   const swaggerConfig = new DocumentBuilder()
     .setTitle('LedgerFlow API')
     .setDescription('个人记账系统 REST API 文档（REQUIREMENTS v1.2）')
-    .setVersion('0.1.0')
+    .setVersion('0.2.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')
+    .addCookieAuth('refresh_token', { type: 'apiKey', in: 'cookie' }, 'refresh-cookie')
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/v1/docs', app, document, {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  // 6. 启动
+  // 7. 启动
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
 
