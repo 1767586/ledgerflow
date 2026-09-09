@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>LedgerFlow 个人记账系统</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Manrope:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#0b1c30", "on-surface": "#0b1c30", "inverse-surface": "#213145", "surface-dim": "#cbdbf5", "secondary-container": "#316bf3", "finance-warning-bg": "#FFFBEB", "on-secondary-fixed": "#00174b", "on-error": "#ffffff", "on-primary-fixed": "#131b2e", "tertiary": "#000000", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "secondary-fixed-dim": "#b4c5ff", "surface-canvas": "#F8FAFC", "on-secondary-container": "#fefcff", "error-container": "#ffdad6", "outline-variant": "#c6c6cd", "finance-negative-balance": "#991B1B", "finance-warning-border": "#FDE68A", "on-tertiary-fixed": "#002113", "on-secondary-fixed-variant": "#003ea8", "surface-container-low": "#eff4ff", "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "finance-income": "#059669", "finance-warning": "#D97706", "surface": "#f8f9ff", "on-primary-fixed-variant": "#3f465c", "finance-expense-border": "#FECDD3", "tertiary-fixed": "#6ffbbe", "on-error-container": "#93000a", "on-tertiary-container": "#009668", "surface-tint": "#565e74", "primary-fixed-dim": "#bec6e0", "primary-container": "#131b2e", "surface-card": "#FFFFFF", "surface-variant": "#d3e4fe", "on-primary-container": "#7c839b", "surface-container-highest": "#d3e4fe", "finance-expense-bg": "#FFF1F2", "border-strong": "#CBD5E1", "outline": "#76777d", "finance-expense": "#E11D48", "surface-container": "#e5eeff", "tertiary-fixed-dim": "#4edea3", "on-tertiary-fixed-variant": "#005236", "inverse-on-surface": "#eaf1ff", "secondary-fixed": "#dbe1ff", "primary-fixed": "#dae2fd", "on-primary": "#ffffff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "background": "#f8f9ff", "surface-container-high": "#dce9ff", "tertiary-container": "#002113", "border-subtle": "#E2E8F0", "surface-subtle": "#F1F5F9", "finance-income-border": "#A7F3D0", "surface-container-lowest": "#ffffff", "primary": "#000000", "finance-income-bg": "#ECFDF5", "secondary": "#0051d5" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-md": "1rem", "sidebar-width": "260px", "space-xl": "2rem", "space-sm": "0.75rem", "space-xs": "0.5rem", "space-2xs": "0.25rem", "space-2xl": "3rem", "sidebar-collapsed-width": "72px", "table-row-height": "48px", "space-lg": "1.5rem", "topbar-height": "64px" }, "fontFamily": { "label-ui": ["Inter"], "headline-xl-mobile": ["Manrope"], "headline-sm": ["Manrope"], "body-lg": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-numeric-sm": ["JetBrains Mono"], "headline-lg": ["Manrope"], "label-numeric-lg": ["JetBrains Mono"], "headline-xl": ["Manrope"], "label-numeric-md": ["JetBrains Mono"], "headline-md": ["Manrope"] }, "fontSize": { "label-ui": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-numeric-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-numeric-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-numeric-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface-canvas font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-card z-40 flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 flex items-center gap-space-xs px-space-md flex-shrink-0"><img alt="LedgerFlow 个人记账系统 Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UK9sFlCde5uQQQu5mHpLJWDcIcI-5mbdd3pnd0zUFl5NW3gyGvmuLjm_h_yyBDeM4yMmxEVAtCUQZ8VKz5HqHwXKa18DNqbxp1G0fi_T3pWtNstzmHk5zQ2iIMEdKU1EaJ7r3mNC8MHhiIgwEIX3sCggwS2u3hdZWy4J72XRLfDiZWuS7i6tIvflCF9g_7aM0-blAxlmJH1oCR1tuFfFzHJrI9is8Dfz_5ZzpzBiy1vIhUu1c5nIDpdb8"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">LedgerFlow</span><span class="font-label-ui text-[10px] text-on-surface-variant tracking-wider uppercase leading-tight mt-0.5">Fiscal Precision</span></div></div><div class="flex-1 overflow-y-auto px-space-xs py-space-sm space-y-space-md"><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">核心概览</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span>仪表盘</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">记账管理</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="transactions" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span>账目明细</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="record" href="#"><span class="material-symbols-outlined text-[18px]">post_add</span><span>快速记账</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">分析报表</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="reports" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span><span>统计报表</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">资产与配置</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="accounts" href="#"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span>账户管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="categories" href="#"><span class="material-symbols-outlined text-[18px]">category</span><span>分类设置</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl transition-colors bg-secondary text-on-secondary font-semibold shadow-sm" data-path="tags" href="#"><span class="material-symbols-outlined text-[18px]">label</span><span>标签管理</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">进阶规划</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="budget" href="#"><span class="material-symbols-outlined text-[18px]">pie_chart</span><span>预算管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="import-export" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span>数据导入导出</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>系统设置</span></a></nav></div></div><div class="p-space-sm bg-surface-subtle/50"><div class="flex items-center justify-between p-space-xs rounded-xl bg-surface-card"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-secondary text-[16px]">shield</span></div><div class="flex flex-col"><span class="font-label-ui text-[11px] text-on-surface">PRO LEDGER</span><span class="font-body-sm text-[10px] text-outline">安全审计已启用</span></div></div><span class="material-symbols-outlined text-finance-income text-[16px]">verified</span></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-card/90 backdrop-blur-md z-30 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><a class="inline-flex items-center gap-space-2xs h-[38px] px-space-md bg-secondary text-on-secondary hover:bg-secondary-container transition-colors rounded-xl font-label-ui text-label-ui shadow-sm flex-shrink-0" data-path="record" href="#"><span class="material-symbols-outlined text-[18px]">add</span><span>记一笔</span></a><div class="relative flex items-center w-full max-w-md"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-[38px] pl-9 pr-14 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all placeholder:text-outline" placeholder="搜索收支交易、分类、凭证流水..." type="text"/><kbd class="absolute right-3 px-1.5 py-0.5 bg-surface-card text-on-surface-variant font-label-numeric-sm text-[11px] rounded shadow-[0_1px_2px_rgba(0,0,0,0.05)]">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1.5 bg-finance-income-bg text-finance-income rounded-full font-label-ui text-label-ui"><span class="material-symbols-outlined text-[16px]">trending_up</span><span>当月结余 +¥18,420.00</span></div><button class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="切换主题" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><button class="relative w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="消息通知" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-finance-expense"></span></button><div class="flex items-center gap-space-xs pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col text-left"><span class="font-label-ui text-label-ui text-on-surface leading-none">主管理员</span><span class="font-body-sm text-[11px] text-outline leading-tight mt-0.5">admin@ledger.flow</span></div><a class="w-8 h-8 rounded-xl flex items-center justify-center text-outline hover:text-finance-expense hover:bg-finance-expense-bg transition-colors ml-1" data-path="login" href="#" title="退出登录"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></div></header><main class="relative pt-16 bg-surface-canvas min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+<div class="flex flex-col space-y-1">
+<div class="flex items-center gap-space-2xs font-label-ui text-label-ui text-outline">
+<span>资产与配置</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface">标签管理</span>
+</div>
+<div class="flex items-baseline gap-space-xs mt-0.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">标签管理</h1>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">Multi-Tag Taxonomy</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">灵活的多维度交易属性标记，辅助刚需消费、社交聚会与特定情境审计</p>
+</div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<button class="inline-flex items-center gap-space-2xs h-[38px] px-space-md bg-surface-card hover:bg-surface-subtle text-on-surface-variant hover:text-on-surface shadow-sm rounded-xl font-label-ui text-label-ui transition-all" id="btn-batch-cleanup" type="button">
+<span class="material-symbols-outlined text-[18px] text-outline">cleaning_services</span>
+<span>批量清理未使用标签 (2)</span>
+</button>
+<button class="inline-flex items-center gap-space-2xs h-[38px] px-space-md bg-secondary text-on-secondary hover:bg-secondary-container shadow-sm rounded-xl font-label-ui text-label-ui transition-all" id="btn-open-create-modal" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>新建标签</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-lg">
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-ui text-label-ui text-outline uppercase tracking-wider">标签总数 / Total Tags</span>
+<span class="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">label</span>
+</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-2xs">
+<span class="font-label-numeric-lg text-headline-xl text-on-surface tracking-tight leading-none">12</span>
+<span class="font-body-sm text-body-sm text-outline">个全局标签</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">覆盖 3 大核心维度分类</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-semibold">100% 体系完备</span>
+</div>
+</div>
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-ui text-label-ui text-outline uppercase tracking-wider">活跃引用标签 / Active</span>
+<span class="w-8 h-8 rounded-lg bg-finance-income-bg flex items-center justify-center text-finance-income">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-2xs">
+<span class="font-label-numeric-lg text-headline-xl text-on-surface tracking-tight leading-none">10</span>
+<span class="font-body-sm text-body-sm text-outline">个已投入使用</span>
+</div>
+<div class="flex items-center gap-space-xs text-body-sm">
+<span class="px-1.5 py-0.5 rounded bg-finance-income-bg text-finance-income font-label-numeric-sm text-[11px] font-semibold">284 笔交易关联</span>
+<span class="text-outline font-body-sm">覆盖率 83.3%</span>
+</div>
+</div>
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-ui text-label-ui text-outline uppercase tracking-wider">未使用标签 / Unused</span>
+<span class="w-8 h-8 rounded-lg bg-finance-warning-bg flex items-center justify-center text-finance-warning">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-2xs">
+<span class="font-label-numeric-lg text-headline-xl text-finance-warning tracking-tight leading-none">2</span>
+<span class="font-body-sm text-body-sm text-outline">个零关联标签</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">无历史凭证依赖</span>
+<span class="font-label-ui text-[11px] text-finance-income bg-finance-income-bg px-2 py-0.5 rounded font-semibold">可安全清理</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-card rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md bg-surface-card flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-2xs overflow-x-auto pb-1 lg:pb-0" id="filter-chip-group">
+<button class="tag-filter-chip px-space-sm py-1.5 rounded-full font-label-ui text-label-ui bg-primary text-on-primary shadow-sm transition-all whitespace-nowrap" data-filter="all" type="button">
+          全部 (12)
+        </button>
+<button class="tag-filter-chip px-space-sm py-1.5 rounded-full font-label-ui text-label-ui bg-surface-subtle text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-filter="essential" type="button">
+          刚需属性 (4)
+        </button>
+<button class="tag-filter-chip px-space-sm py-1.5 rounded-full font-label-ui text-label-ui bg-surface-subtle text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-filter="scene" type="button">
+          场景标记 (5)
+        </button>
+<button class="tag-filter-chip px-space-sm py-1.5 rounded-full font-label-ui text-label-ui bg-surface-subtle text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-filter="special" type="button">
+          待报销/特殊 (3)
+        </button>
+<button class="tag-filter-chip px-space-sm py-1.5 rounded-full font-label-ui text-label-ui bg-surface-subtle text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-filter="unused" type="button">
+          未使用 (2)
+        </button>
+</div>
+<div class="flex items-center gap-space-xs">
+<div class="relative flex items-center w-full lg:w-72">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span>
+<input class="w-full h-[36px] pl-9 pr-8 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all placeholder:text-outline" id="tag-search-input" placeholder="搜索标签名称..." type="text"/>
+<button class="hidden absolute right-2.5 text-outline hover:text-on-surface" id="clear-search-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left font-body-md text-body-md border-collapse">
+<thead>
+<tr class="h-9 bg-surface-subtle/80 font-label-ui text-label-ui text-outline uppercase tracking-wider">
+<th class="px-space-md font-semibold text-left">标签与视觉样式</th>
+<th class="px-space-md font-semibold text-left">关联维度分类</th>
+<th class="px-space-md font-semibold text-right">关联流水笔数</th>
+<th class="px-space-md font-semibold text-right">累计涉及金额</th>
+<th class="px-space-md font-semibold text-center">状态</th>
+<th class="px-space-md font-semibold text-left">创建时间</th>
+<th class="px-space-md font-semibold text-right">操作</th>
+</tr>
+</thead>
+<tbody class="divide-y-0" id="tag-table-body">
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="essential" data-count="98" data-name="固定开销" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-blue-50 text-secondary border border-blue-200">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  #固定开销
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-101</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">刚需消费</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              98 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥48,200.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-01-08</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="刚需消费" data-tag="#固定开销" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 98 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="essential" data-count="64" data-name="通勤交通" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-indigo-50 text-indigo-700 border border-indigo-200">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                  #通勤交通
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-102</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">刚需消费</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              64 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥3,100.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-01-10</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="刚需消费" data-tag="#通勤交通" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 64 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="scene" data-count="42" data-name="社交应酬" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-purple-50 text-purple-700 border border-purple-200">
+<span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                  #社交应酬
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-103</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">社交属性</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              42 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥1,450.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-01-15</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="社交属性" data-tag="#社交应酬" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 42 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="scene" data-count="31" data-name="个人享受" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-rose-50 text-rose-700 border border-rose-200">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                  #个人享受
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-104</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">场景标记</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              31 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥2,880.50
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-01-20</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="场景标记" data-tag="#个人享受" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 31 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="scene" data-count="22" data-name="周末" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  #周末
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-105</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">场景标记</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              22 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥5,410.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-02-01</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="场景标记" data-tag="#周末" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 22 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="scene" data-count="14" data-name="AA制" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-teal-50 text-teal-700 border border-teal-200">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  #AA制
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-106</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">社交属性</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              14 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥1,260.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-02-05</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="社交属性" data-tag="#AA制" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 14 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="special" data-count="9" data-name="出差" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-amber-50 text-amber-800 border border-amber-200">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                  #出差
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-107</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">待报销/特殊</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              9 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥6,740.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-02-12</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="待报销/特殊" data-tag="#出差" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 9 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="special" data-count="3" data-name="不可报销" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-rose-50 text-finance-expense border border-rose-200">
+<span class="w-1.5 h-1.5 rounded-full bg-finance-expense"></span>
+                  #不可报销
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-108</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">待报销/特殊</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              3 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥450.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-02-18</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="待报销/特殊" data-tag="#不可报销" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 3 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="essential" data-count="3" data-name="家庭生活" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-sky-50 text-sky-800 border border-sky-200">
+<span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                  #家庭生活
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-109</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">刚需消费</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-on-surface">
+              3 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-on-surface">
+              ¥820.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-02-22</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="刚需消费" data-tag="#家庭生活" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 3 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group" data-category="scene" data-count="1" data-name="校园二手" data-status="disabled">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-slate-100 text-outline border border-slate-200">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                  #校园二手
+                </span>
+<span class="text-body-sm text-outline hidden group-hover:inline-block font-label-numeric-sm">TAG-110</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-outline font-label-ui text-[11px]">场景标记</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-outline">
+              1 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-semibold text-outline">
+              ¥60.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-surface-subtle text-outline font-medium">已停用</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-02-28</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="场景标记" data-tag="#校园二手" type="button">重命名</button>
+<button class="btn-toggle-status text-secondary font-label-ui text-body-sm" type="button">启用</button>
+<div class="relative inline-block group/tip">
+<button class="cursor-not-allowed opacity-35 text-outline font-label-ui text-body-sm p-1" disabled="" type="button">删除</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tip:flex z-20 w-64 p-2 bg-on-surface text-surface text-[11px] rounded-lg shadow-xl pointer-events-none flex-col gap-1">
+<span class="font-semibold text-finance-warning-border">无法直接移除</span>
+<p class="leading-tight text-surface-variant">该标签已被 1 笔流水引用，请先清空或替换引用，或选择停用。</p>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group bg-finance-warning-bg/20" data-category="unused" data-count="0" data-name="临时借阅" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-amber-50 text-amber-700 border border-amber-200">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  #临时借阅
+                </span>
+<span class="px-1.5 py-0.2 rounded bg-finance-warning-border/40 text-finance-warning text-[10px] font-semibold">零引用</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">待报销/特殊</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-outline">
+              0 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-medium text-outline">
+              ¥0.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-03-01</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="待报销/特殊" data-tag="#临时借阅" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<button class="btn-delete-active px-2 py-1 rounded text-finance-expense hover:bg-finance-expense-bg font-label-ui text-body-sm transition-colors" data-tag-name="#临时借阅" type="button">
+                  删除
+                </button>
+</div>
+</td>
+</tr>
+<tr class="h-12 hover:bg-surface-subtle/50 transition-colors group bg-finance-warning-bg/20" data-category="unused" data-count="0" data-name="临时拼单" data-status="active">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-body-sm font-label-ui bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  #临时拼单
+                </span>
+<span class="px-1.5 py-0.2 rounded bg-finance-warning-border/40 text-finance-warning text-[10px] font-semibold">零引用</span>
+</div>
+</td>
+<td class="px-space-md">
+<span class="px-2 py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label-ui text-[11px]">社交属性</span>
+</td>
+<td class="px-space-md text-right font-label-numeric-md text-outline">
+              0 笔
+            </td>
+<td class="px-space-md text-right font-label-numeric-md font-medium text-outline">
+              ¥0.00
+            </td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-ui text-[11px] bg-finance-income-bg text-finance-income font-medium">启用中</span>
+</td>
+<td class="px-space-md font-label-numeric-sm text-outline">2024-03-02</td>
+<td class="px-space-md text-right">
+<div class="inline-flex items-center justify-end gap-space-xs">
+<button class="btn-rename text-secondary hover:text-secondary-container font-label-ui text-body-sm" data-category="社交属性" data-tag="#临时拼单" type="button">重命名</button>
+<button class="btn-toggle-status text-on-surface-variant hover:text-on-surface font-label-ui text-body-sm" type="button">停用</button>
+<button class="btn-delete-active px-2 py-1 rounded text-finance-expense hover:bg-finance-expense-bg font-label-ui text-body-sm transition-colors" data-tag-name="#临时拼单" type="button">
+                  删除
+                </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-space-md bg-surface-card border-t border-surface-subtle flex items-center justify-between text-body-sm text-outline">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>提示: 标签与交易账目解耦设计，删除零关联标签不会影响任何资产统计。已引用标签请先解绑或选择停用。</span>
+</div>
+<div class="font-label-numeric-sm">共 12 项记录</div>
+</div>
+</div>
+<div class="fixed inset-0 z-50 flex items-center justify-center p-space-md bg-on-surface/40 backdrop-blur-sm hidden" id="tag-modal">
+<div class="bg-surface-card rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-border-strong animate-in fade-in zoom-in-95 duration-150">
+<div class="px-space-lg py-space-md bg-surface-subtle/50 flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-8 h-8 rounded-lg bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">label</span>
+</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="modal-title">新建标签</h3>
+<p class="font-body-sm text-[11px] text-outline">配置标签色彩与审计所属维度分类</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-subtle transition-colors" id="btn-close-modal" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-space-lg space-y-space-md">
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">标签名称 <span class="text-finance-expense">*</span></label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-label-numeric-md text-outline">#</span>
+<input class="w-full h-10 pl-8 pr-4 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all border border-border-subtle focus:border-secondary" id="tag-name-input" placeholder="输入标签名称 (如: 考研学习)" type="text" value="考研学习"/>
+</div>
+<span class="font-body-sm text-[11px] text-outline mt-1 block">推荐控制在 6 个汉字以内，便于移动端小票流式折叠</span>
+</div>
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">关联维度分类</label>
+<div class="grid grid-cols-3 gap-space-xs" id="modal-category-group">
+<button class="modal-cat-btn py-2 px-space-xs rounded-xl font-label-ui text-label-ui bg-surface-subtle text-on-surface-variant hover:bg-secondary/10 hover:text-secondary transition-all" data-cat="刚需消费" type="button">
+              刚需消费
+            </button>
+<button class="modal-cat-btn py-2 px-space-xs rounded-xl font-label-ui text-label-ui bg-surface-subtle text-on-surface-variant hover:bg-secondary/10 hover:text-secondary transition-all" data-cat="社交属性" type="button">
+              社交属性
+            </button>
+<button class="modal-cat-btn py-2 px-space-xs rounded-xl font-label-ui text-label-ui bg-secondary text-on-secondary font-semibold transition-all" data-cat="待报销/特殊" type="button">
+              待报销/特殊
+            </button>
+</div>
+</div>
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">色系标示 (Pill Chroma)</label>
+<div class="flex items-center gap-2.5 flex-wrap" id="color-picker-group">
+<button class="color-dot w-7 h-7 rounded-full bg-blue-500 ring-2 ring-offset-2 ring-blue-500 transition-all" data-color="blue" type="button"></button>
+<button class="color-dot w-7 h-7 rounded-full bg-purple-500 ring-2 ring-offset-2 ring-transparent transition-all" data-color="purple" type="button"></button>
+<button class="color-dot w-7 h-7 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-transparent transition-all" data-color="emerald" type="button"></button>
+<button class="color-dot w-7 h-7 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-transparent transition-all" data-color="amber" type="button"></button>
+<button class="color-dot w-7 h-7 rounded-full bg-rose-500 ring-2 ring-offset-2 ring-transparent transition-all" data-color="rose" type="button"></button>
+<button class="color-dot w-7 h-7 rounded-full bg-teal-500 ring-2 ring-offset-2 ring-transparent transition-all" data-color="teal" type="button"></button>
+<button class="color-dot w-7 h-7 rounded-full bg-slate-500 ring-2 ring-offset-2 ring-transparent transition-all" data-color="slate" type="button"></button>
+</div>
+</div>
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">标签说明 (可选)</label>
+<input class="w-full h-10 px-3 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all border border-border-subtle focus:border-secondary" id="tag-desc-input" placeholder="简短补充标签核算目标，如: 用于专硕备考期间相关书籍与课业开销" type="text"/>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-subtle flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui text-on-surface">实时预览效果</span>
+<span class="font-body-sm text-[11px] text-outline">将在记账小票和账目明细表中呈现</span>
+</div>
+<div id="modal-tag-preview">
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-body-sm font-label-ui bg-blue-50 text-blue-700 border border-blue-200 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-blue-600"></span>
+<span id="preview-text">#考研学习</span>
+</span>
+</div>
+</div>
+</div>
+<div class="px-space-lg py-space-md bg-surface-subtle/40 flex items-center justify-end gap-space-xs">
+<button class="h-[38px] px-space-md rounded-xl font-label-ui text-label-ui text-on-surface-variant hover:bg-surface-subtle transition-colors" id="btn-cancel-modal" type="button">
+          取消
+        </button>
+<button class="h-[38px] px-space-md bg-secondary text-on-secondary hover:bg-secondary-container rounded-xl font-label-ui text-label-ui transition-all shadow-sm" id="btn-save-modal" type="button">
+          保存标签
+        </button>
+</div>
+</div>
+</div>
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" id="toast-notify">
+<div class="bg-primary text-on-primary px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 text-body-sm font-label-ui">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">check_circle</span>
+<span id="toast-message">操作已成功执行</span>
+</div>
+</div>
+<script>
+    (function() {
+      const searchInput = document.getElementById('tag-search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const filterChips = document.querySelectorAll('.tag-filter-chip');
+      const tableRows = document.querySelectorAll('#tag-table-body tr');
+      const modal = document.getElementById('tag-modal');
+      const openModalBtn = document.getElementById('btn-open-create-modal');
+      const closeModalBtn = document.getElementById('btn-close-modal');
+      const cancelModalBtn = document.getElementById('btn-cancel-modal');
+      const saveModalBtn = document.getElementById('btn-save-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const tagNameInput = document.getElementById('tag-name-input');
+      const previewText = document.getElementById('preview-text');
+      const batchCleanupBtn = document.getElementById('btn-batch-cleanup');
+      const toast = document.getElementById('toast-notify');
+      const toastMsg = document.getElementById('toast-message');
+
+      function showToast(text) {
+        toastMsg.textContent = text;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 2600);
+      }
+
+      function filterTable() {
+        const query = searchInput.value.trim().toLowerCase();
+        const activeChip = document.querySelector('.tag-filter-chip.bg-primary');
+        const filterVal = activeChip ? activeChip.getAttribute('data-filter') : 'all';
+
+        clearSearchBtn.classList.toggle('hidden', query.length === 0);
+
+        tableRows.forEach(row => {
+          const name = row.getAttribute('data-name') ? row.getAttribute('data-name').toLowerCase() : '';
+          const category = row.getAttribute('data-category');
+          const count = parseInt(row.getAttribute('data-count'), 10);
+
+          let matchesSearch = !query || name.includes(query);
+          let matchesFilter = false;
+
+          if (filterVal === 'all') {
+            matchesFilter = true;
+          } else if (filterVal === 'unused') {
+            matchesFilter = count === 0;
+          } else {
+            matchesFilter = category === filterVal;
+          }
+
+          if (matchesSearch && matchesFilter) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      }
+
+      searchInput.addEventListener('input', filterTable);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        filterTable();
+        searchInput.focus();
+      });
+
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          filterChips.forEach(c => {
+            c.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+            c.classList.add('bg-surface-subtle', 'text-on-surface-variant');
+          });
+          chip.classList.remove('bg-surface-subtle', 'text-on-surface-variant');
+          chip.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+          filterTable();
+        });
+      });
+
+      function openModal(isEdit, name, cat) {
+        if (isEdit) {
+          modalTitle.textContent = '重命名标签';
+          tagNameInput.value = (name || '').replace('#', '');
+        } else {
+          modalTitle.textContent = '新建标签';
+          tagNameInput.value = '考研学习';
+        }
+        previewText.textContent = '#' + (tagNameInput.value.trim() || '未命名');
+        modal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+      }
+
+      openModalBtn.addEventListener('click', () => openModal(false));
+      closeModalBtn.addEventListener('click', closeModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+
+      tagNameInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        previewText.textContent = '#' + (val || '标签名称');
+      });
+
+      document.querySelectorAll('.modal-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.modal-cat-btn').forEach(b => {
+            b.classList.remove('bg-secondary', 'text-on-secondary', 'font-semibold');
+            b.classList.add('bg-surface-subtle', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-secondary', 'text-on-secondary', 'font-semibold');
+          btn.classList.remove('bg-surface-subtle', 'text-on-surface-variant');
+        });
+      });
+
+      document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          document.querySelectorAll('.color-dot').forEach(d => {
+            d.classList.replace('ring-offset-2', 'ring-transparent');
+          });
+          dot.classList.replace('ring-transparent', 'ring-offset-2');
+        });
+      });
+
+      saveModalBtn.addEventListener('click', () => {
+        const val = tagNameInput.value.trim();
+        if (!val) {
+          alert('请输入标签名称');
+          return;
+        }
+        closeModal();
+        showToast('标签 #' + val + ' 已保存更新');
+      });
+
+      document.querySelectorAll('.btn-rename').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-tag');
+          const cat = btn.getAttribute('data-category');
+          openModal(true, tag, cat);
+        });
+      });
+
+      document.querySelectorAll('.btn-toggle-status').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isStop = btn.textContent.trim() === '停用';
+          btn.textContent = isStop ? '启用' : '停用';
+          if (isStop) {
+            btn.classList.remove('text-on-surface-variant');
+            btn.classList.add('text-secondary');
+          } else {
+            btn.classList.remove('text-secondary');
+            btn.classList.add('text-on-surface-variant');
+          }
+          showToast(isStop ? '标签已设为停用状态' : '标签已恢复启用');
+        });
+      });
+
+      document.querySelectorAll('.btn-delete-active').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.getAttribute('data-tag-name');
+          if (confirm('确认彻底删除无关联的标签 ' + name + ' 吗？此操作无法撤销。')) {
+            const row = btn.closest('tr');
+            if (row) row.remove();
+            showToast('已安全清理标签 ' + name);
+          }
+        });
+      });
+
+      batchCleanupBtn.addEventListener('click', () => {
+        if (confirm('确定批量清除当前 2 个零引用标签（#临时借阅、#临时拼单）吗？')) {
+          document.querySelectorAll('tr[data-category="unused"]').forEach(r => r.remove());
+          showToast('已批量移除 2 个未使用标签');
+          batchCleanupBtn.classList.add('opacity-40', 'pointer-events-none');
+        }
+      });
+    })();
+  </script>
+</div></main></div></body></html>

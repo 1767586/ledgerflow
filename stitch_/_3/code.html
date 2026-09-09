@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>LedgerFlow 个人记账系统</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Manrope:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#0b1c30", "on-surface": "#0b1c30", "inverse-surface": "#213145", "surface-dim": "#cbdbf5", "secondary-container": "#316bf3", "finance-warning-bg": "#FFFBEB", "on-secondary-fixed": "#00174b", "on-error": "#ffffff", "on-primary-fixed": "#131b2e", "tertiary": "#000000", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "secondary-fixed-dim": "#b4c5ff", "surface-canvas": "#F8FAFC", "on-secondary-container": "#fefcff", "error-container": "#ffdad6", "outline-variant": "#c6c6cd", "finance-negative-balance": "#991B1B", "finance-warning-border": "#FDE68A", "on-tertiary-fixed": "#002113", "on-secondary-fixed-variant": "#003ea8", "surface-container-low": "#eff4ff", "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "finance-income": "#059669", "finance-warning": "#D97706", "surface": "#f8f9ff", "on-primary-fixed-variant": "#3f465c", "finance-expense-border": "#FECDD3", "tertiary-fixed": "#6ffbbe", "on-error-container": "#93000a", "on-tertiary-container": "#009668", "surface-tint": "#565e74", "primary-fixed-dim": "#bec6e0", "primary-container": "#131b2e", "surface-card": "#FFFFFF", "surface-variant": "#d3e4fe", "on-primary-container": "#7c839b", "surface-container-highest": "#d3e4fe", "finance-expense-bg": "#FFF1F2", "border-strong": "#CBD5E1", "outline": "#76777d", "finance-expense": "#E11D48", "surface-container": "#e5eeff", "tertiary-fixed-dim": "#4edea3", "on-tertiary-fixed-variant": "#005236", "inverse-on-surface": "#eaf1ff", "secondary-fixed": "#dbe1ff", "primary-fixed": "#dae2fd", "on-primary": "#ffffff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "background": "#f8f9ff", "surface-container-high": "#dce9ff", "tertiary-container": "#002113", "border-subtle": "#E2E8F0", "surface-subtle": "#F1F5F9", "finance-income-border": "#A7F3D0", "surface-container-lowest": "#ffffff", "primary": "#000000", "finance-income-bg": "#ECFDF5", "secondary": "#0051d5" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-md": "1rem", "sidebar-width": "260px", "space-xl": "2rem", "space-sm": "0.75rem", "space-xs": "0.5rem", "space-2xs": "0.25rem", "space-2xl": "3rem", "sidebar-collapsed-width": "72px", "table-row-height": "48px", "space-lg": "1.5rem", "topbar-height": "64px" }, "fontFamily": { "label-ui": ["Inter"], "headline-xl-mobile": ["Manrope"], "headline-sm": ["Manrope"], "body-lg": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-numeric-sm": ["JetBrains Mono"], "headline-lg": ["Manrope"], "label-numeric-lg": ["JetBrains Mono"], "headline-xl": ["Manrope"], "label-numeric-md": ["JetBrains Mono"], "headline-md": ["Manrope"] }, "fontSize": { "label-ui": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-numeric-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-numeric-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-numeric-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface-canvas font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-card z-40 flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 flex items-center gap-space-xs px-space-md flex-shrink-0"><img alt="LedgerFlow 个人记账系统 Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UK9sFlCde5uQQQu5mHpLJWDcIcI-5mbdd3pnd0zUFl5NW3gyGvmuLjm_h_yyBDeM4yMmxEVAtCUQZ8VKz5HqHwXKa18DNqbxp1G0fi_T3pWtNstzmHk5zQ2iIMEdKU1EaJ7r3mNC8MHhiIgwEIX3sCggwS2u3hdZWy4J72XRLfDiZWuS7i6tIvflCF9g_7aM0-blAxlmJH1oCR1tuFfFzHJrI9is8Dfz_5ZzpzBiy1vIhUu1c5nIDpdb8"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">LedgerFlow</span><span class="font-label-ui text-[10px] text-on-surface-variant tracking-wider uppercase leading-tight mt-0.5">Fiscal Precision</span></div></div><div class="flex-1 overflow-y-auto px-space-xs py-space-sm space-y-space-md"><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">核心概览</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span>仪表盘</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">记账管理</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="transactions" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span>账目明细</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl transition-colors bg-secondary text-on-secondary font-semibold shadow-sm" data-path="new-entry" href="#"><span class="material-symbols-outlined text-[18px]">post_add</span><span>快速记账</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">分析报表</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="reports" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span><span>统计报表</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">资产与配置</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="accounts" href="#"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span>账户管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="categories" href="#"><span class="material-symbols-outlined text-[18px]">category</span><span>分类设置</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="tags" href="#"><span class="material-symbols-outlined text-[18px]">label</span><span>标签管理</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">进阶规划</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="budgets" href="#"><span class="material-symbols-outlined text-[18px]">pie_chart</span><span>预算管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="import-export" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span>数据导入导出</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>系统设置</span></a></nav></div></div><div class="p-space-sm bg-surface-subtle/50"><div class="flex items-center justify-between p-space-xs rounded-xl bg-surface-card"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-secondary text-[16px]">shield</span></div><div class="flex flex-col"><span class="font-label-ui text-[11px] text-on-surface">PRO LEDGER</span><span class="font-body-sm text-[10px] text-outline">安全审计已启用</span></div></div><span class="material-symbols-outlined text-finance-income text-[16px]">verified</span></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-card/90 backdrop-blur-md z-30 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><a class="inline-flex items-center gap-space-2xs h-[38px] px-space-md bg-secondary text-on-secondary hover:bg-secondary-container transition-colors rounded-xl font-label-ui text-label-ui shadow-sm flex-shrink-0" data-path="new-entry" href="#"><span class="material-symbols-outlined text-[18px]">add</span><span>记一笔</span></a><div class="relative flex items-center w-full max-w-md"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-[38px] pl-9 pr-14 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all placeholder:text-outline" placeholder="搜索收支交易、分类、凭证流水..." type="text"/><kbd class="absolute right-3 px-1.5 py-0.5 bg-surface-card text-on-surface-variant font-label-numeric-sm text-[11px] rounded shadow-[0_1px_2px_rgba(0,0,0,0.05)]">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1.5 bg-finance-income-bg text-finance-income rounded-full font-label-ui text-label-ui"><span class="material-symbols-outlined text-[16px]">trending_up</span><span>当月结余 +¥18,420.00</span></div><button class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="切换主题" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><button class="relative w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="消息通知" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-finance-expense"></span></button><div class="flex items-center gap-space-xs pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col text-left"><span class="font-label-ui text-label-ui text-on-surface leading-none">主管理员</span><span class="font-body-sm text-[11px] text-outline leading-tight mt-0.5">admin@ledger.flow</span></div><a class="w-8 h-8 rounded-xl flex items-center justify-center text-outline hover:text-finance-expense hover:bg-finance-expense-bg transition-colors ml-1" data-path="login" href="#" title="退出登录"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></div></header><main class="relative pt-16 bg-surface-canvas min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Top Context Header & Actions -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-lg">
+<div class="flex flex-col gap-1">
+<nav class="flex items-center gap-space-xs font-label-ui text-label-ui text-outline">
+<a class="hover:text-on-surface transition-colors" data-path="transactions" href="#">账目明细</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-semibold">新增账目</span>
+<span class="ml-2 px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-numeric-sm text-[11px]">TX-20250328-09</span>
+</nav>
+<div class="flex items-baseline gap-space-sm mt-0.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">快速记账工作台</h1>
+<span class="font-body-sm text-body-sm text-outline">专业双栏极速入账 · 自动余额核算与重账风控</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs flex-shrink-0">
+<button class="px-space-sm py-2 rounded-xl bg-surface-card hover:bg-surface-subtle text-on-surface-variant font-label-ui text-label-ui shadow-sm transition-all flex items-center gap-1.5" id="btn-reset" type="button">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>清空重填</span>
+</button>
+<button class="px-space-sm py-2 rounded-xl bg-surface-card hover:bg-surface-subtle text-on-surface font-label-ui text-label-ui shadow-sm transition-all flex items-center gap-1.5" id="btn-save-continue" type="button">
+<span class="material-symbols-outlined text-[16px]">playlist_add</span>
+<span>保存并记下一笔</span>
+</button>
+<div class="h-5 w-px bg-border-subtle mx-1 hidden sm:block"></div>
+<button class="w-9 h-9 rounded-xl bg-surface-card hover:bg-surface-subtle text-on-surface-variant flex items-center justify-center shadow-sm" title="快捷键帮助 (Ctrl/Cmd + ?)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard</span>
+</button>
+</div>
+</div>
+<!-- Main Split Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Primary Entry Workbench (7 or 8 Cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<!-- Entry Card Enclosure -->
+<div class="bg-surface-card rounded-xl shadow-sm p-space-lg flex flex-col gap-space-lg relative overflow-hidden">
+<!-- Segmented Control: Transaction Type (High Contrast, Bold States) -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-ui text-label-ui text-outline uppercase tracking-wider">流水属性 / Type Selection</span>
+<span class="font-body-sm text-body-sm text-outline flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-finance-income"></span>
+              实时汇率基准: CNY 1.0000
+            </span>
+</div>
+<div class="grid grid-cols-3 p-1 bg-surface-subtle rounded-xl gap-1" id="type-selector">
+<!-- Expense (Active) -->
+<button class="type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui bg-finance-expense text-on-secondary shadow-sm transition-all" data-type="expense" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_outward</span>
+<span>支出 (Expense)</span>
+</button>
+<!-- Income -->
+<button class="type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" data-type="income" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_downward</span>
+<span>收入 (Income)</span>
+</button>
+<!-- Transfer -->
+<button class="type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" data-type="transfer" type="button">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+<span>内部转账 (Transfer)</span>
+</button>
+</div>
+</div>
+<!-- Grand Amount Display & Fast Keypad -->
+<div class="flex flex-col gap-2 bg-surface-subtle/50 rounded-xl p-space-md">
+<div class="flex items-center justify-between">
+<label class="font-label-ui text-label-ui text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5" for="amount-input">
+<span>发生金额</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-card text-on-surface font-label-numeric-sm text-[10px] text-outline">CNY 账户币种</span>
+</label>
+<div class="flex items-center gap-2 text-outline font-body-sm text-[12px]">
+<span class="material-symbols-outlined text-[14px]">calculate</span>
+<span>支持 + - * / 算式速算</span>
+</div>
+</div>
+<!-- Hero Number Input -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-md bg-surface-card rounded-xl p-space-md shadow-sm">
+<div class="flex items-baseline gap-2 flex-1 min-w-0">
+<span class="font-headline-xl text-headline-xl text-finance-expense font-bold select-none leading-none" id="currency-sign">¥</span>
+<input autocomplete="off" class="w-full bg-transparent font-label-numeric-lg text-[36px] font-bold text-on-surface outline-none tracking-tight leading-none placeholder:text-outline/40" id="amount-input" placeholder="0.00" type="text" value="158.00"/>
+</div>
+<!-- Quick Add Pill Presets -->
+<div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap flex-shrink-0">
+<button class="quick-amt-btn px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-dim/40 text-on-surface font-label-numeric-sm text-label-numeric-sm transition-colors" data-add="10" type="button">+10</button>
+<button class="quick-amt-btn px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-dim/40 text-on-surface font-label-numeric-sm text-label-numeric-sm transition-colors" data-add="50" type="button">+50</button>
+<button class="quick-amt-btn px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-dim/40 text-on-surface font-label-numeric-sm text-label-numeric-sm transition-colors" data-add="100" type="button">+100</button>
+<button class="quick-amt-btn px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-dim/40 text-secondary font-label-numeric-sm text-label-numeric-sm transition-colors" id="btn-round-amt" type="button">取整结账</button>
+</div>
+</div>
+</div>
+<!-- Primary & Secondary Categories (Cascading Picker) -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-ui text-label-ui text-outline uppercase tracking-wider">账目分类 / Taxonomy Hierarchy</span>
+<a class="font-body-sm text-[12px] text-secondary hover:underline flex items-center gap-1" data-path="categories" href="#">
+<span>分类结构维护</span>
+<span class="material-symbols-outlined text-[13px]">open_in_new</span>
+</a>
+</div>
+<!-- Tier 1 Category Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2" id="tier1-categories">
+<!-- 餐饮美食 (Selected) -->
+<button class="cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-secondary text-on-secondary shadow-sm transition-all text-center gap-1.5" data-cat="food" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-card/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">restaurant</span>
+</div>
+<span class="font-label-ui text-label-ui">餐饮美食</span>
+</button>
+<!-- 交通出行 -->
+<button class="cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-surface-subtle hover:bg-surface-dim/30 text-on-surface transition-all text-center gap-1.5" data-cat="transport" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-card flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">directions_subway</span>
+</div>
+<span class="font-label-ui text-label-ui">交通出行</span>
+</button>
+<!-- 居住缴费 -->
+<button class="cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-surface-subtle hover:bg-surface-dim/30 text-on-surface transition-all text-center gap-1.5" data-cat="living" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-card flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">home_work</span>
+</div>
+<span class="font-label-ui text-label-ui">居住缴费</span>
+</button>
+<!-- 休闲娱乐 -->
+<button class="cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-surface-subtle hover:bg-surface-dim/30 text-on-surface transition-all text-center gap-1.5" data-cat="entertainment" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-card flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">sports_esports</span>
+</div>
+<span class="font-label-ui text-label-ui">休闲娱乐</span>
+</button>
+<!-- 购物消费 -->
+<button class="cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-surface-subtle hover:bg-surface-dim/30 text-on-surface transition-all text-center gap-1.5" data-cat="shopping" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-card flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+</div>
+<span class="font-label-ui text-label-ui">购物消费</span>
+</button>
+<!-- 医疗健康 -->
+<button class="cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-surface-subtle hover:bg-surface-dim/30 text-on-surface transition-all text-center gap-1.5" data-cat="medical" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-card flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">medical_services</span>
+</div>
+<span class="font-label-ui text-label-ui">医疗健康</span>
+</button>
+</div>
+<!-- Tier 2 Sub-categories (Pills inside subtle ribbon) -->
+<div class="flex items-center gap-2 p-2.5 bg-surface-subtle rounded-xl flex-wrap">
+<span class="font-label-ui text-[11px] text-outline uppercase px-2">二级子类:</span>
+<button class="subcat-btn px-3 py-1 rounded-lg bg-surface-card text-on-surface font-label-ui text-[12px] hover:bg-surface-card/80 transition-colors" type="button">商务宴请</button>
+<button class="subcat-btn px-3 py-1 rounded-lg bg-surface-card text-on-surface font-label-ui text-[12px] hover:bg-surface-card/80 transition-colors" type="button">工作午餐</button>
+<button class="subcat-btn active-subcat px-3 py-1 rounded-lg bg-primary text-on-primary font-label-ui text-[12px] shadow-sm transition-colors" type="button">周末聚餐</button>
+<button class="subcat-btn px-3 py-1 rounded-lg bg-surface-card text-on-surface font-label-ui text-[12px] hover:bg-surface-card/80 transition-colors" type="button">咖啡茶饮</button>
+<button class="subcat-btn px-3 py-1 rounded-lg bg-surface-card text-on-surface font-label-ui text-[12px] hover:bg-surface-card/80 transition-colors" type="button">生鲜买菜</button>
+<button class="px-2 py-1 rounded-lg text-outline hover:text-on-surface font-label-ui text-[12px] transition-colors flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>自定义</span>
+</button>
+</div>
+</div>
+<!-- Dual Input Group: Account & Date/Time -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Funding Account Picker -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-ui text-label-ui text-on-surface-variant flex items-center justify-between" for="account-select">
+<span>资金结算账户 (Source Account)</span>
+<span class="text-secondary text-[11px] hover:underline cursor-pointer">查阅账单</span>
+</label>
+<div class="relative">
+<select class="w-full h-11 pl-10 pr-10 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md appearance-none outline-none transition-all shadow-sm" id="account-select">
+<option value="cmb">招商银行储蓄卡 (尾号8820) · 可用 ¥68,240.00</option>
+<option value="alipay">支付宝余额宝 (货币理财) · 可用 ¥52,300.00</option>
+<option selected="" value="wechat">微信零钱 (日常流动) · 可用 ¥3,210.00</option>
+<option value="cgb">广发信用卡 (双币账单) · 负债 -¥4,820.00 [超额预警]</option>
+</select>
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[20px]">account_balance_wallet</span>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+<div class="flex items-center justify-between px-1 font-body-sm text-[11px] text-outline" id="account-status-hint">
+<span>当前选定: 微信零钱</span>
+<span class="text-finance-income font-label-numeric-sm font-semibold">流动充足</span>
+</div>
+</div>
+<!-- Transaction Date & Time -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-ui text-label-ui text-on-surface-variant" for="transaction-date">发生时间戳 (Timestamp)</label>
+<div class="flex items-center gap-1 font-label-ui text-[11px]">
+<button class="date-quick-btn px-1.5 py-0.5 rounded bg-surface-subtle hover:bg-surface-dim text-on-surface" data-days="0" type="button">今天</button>
+<button class="date-quick-btn px-1.5 py-0.5 rounded bg-surface-subtle hover:bg-surface-dim text-on-surface-variant" data-days="-1" type="button">昨天</button>
+<button class="date-quick-btn px-1.5 py-0.5 rounded bg-surface-subtle hover:bg-surface-dim text-on-surface-variant" data-days="-2" type="button">前天</button>
+</div>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-11 pl-10 pr-3 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-label-numeric-md text-label-numeric-md outline-none transition-all shadow-sm" id="transaction-date" type="datetime-local" value="2025-03-28T19:30"/>
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[20px] pointer-events-none">schedule</span>
+</div>
+<div class="px-1 font-body-sm text-[11px] text-outline">
+              标准审计周期: 2025年第一季度 (Q1 - 03月)
+            </div>
+</div>
+</div>
+<!-- Note & Description -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-ui text-label-ui text-on-surface-variant flex items-center justify-between" for="transaction-note">
+<span>交易备注与说明</span>
+<span class="text-outline text-[11px]">最多 200 个字</span>
+</label>
+<div class="relative">
+<input class="w-full h-11 pl-10 pr-4 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all shadow-sm placeholder:text-outline" id="transaction-note" placeholder="例：与高中同学聚餐火锅，AA制..." type="text" value="与高中同学聚餐火锅，AA制"/>
+<span class="material-symbols-outlined absolute left-3 top-3 text-outline text-[18px]">edit_note</span>
+</div>
+</div>
+<!-- Tags Multi-selection Capsule -->
+<div class="flex flex-col gap-2">
+<label class="font-label-ui text-label-ui text-outline uppercase tracking-wider">关联标签 / Multi-Tags</label>
+<div class="flex items-center gap-2 flex-wrap" id="tags-container">
+<!-- Tag 1 (Active) -->
+<button class="tag-chip px-3 py-1.5 rounded-full bg-secondary/10 text-secondary font-label-ui text-[12px] flex items-center gap-1.5" type="button">
+<span>#社交聚会</span>
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<!-- Tag 2 (Active) -->
+<button class="tag-chip px-3 py-1.5 rounded-full bg-secondary/10 text-secondary font-label-ui text-[12px] flex items-center gap-1.5" type="button">
+<span>#周末</span>
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<!-- Tag 3 (Active) -->
+<button class="tag-chip px-3 py-1.5 rounded-full bg-secondary/10 text-secondary font-label-ui text-[12px] flex items-center gap-1.5" type="button">
+<span>#AA制</span>
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<!-- Tag 4 (Active) -->
+<button class="tag-chip px-3 py-1.5 rounded-full bg-secondary/10 text-secondary font-label-ui text-[12px] flex items-center gap-1.5" type="button">
+<span>#不可报销</span>
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<!-- Inactive Tag -->
+<button class="tag-chip px-3 py-1.5 rounded-full bg-surface-subtle text-on-surface-variant hover:bg-surface-dim/30 font-label-ui text-[12px] flex items-center gap-1 transition-colors" type="button">
+<span>#出差</span>
+</button>
+<button class="tag-chip px-3 py-1.5 rounded-full bg-surface-subtle text-on-surface-variant hover:bg-surface-dim/30 font-label-ui text-[12px] flex items-center gap-1 transition-colors" type="button">
+<span>#家庭生活</span>
+</button>
+<!-- Add Tag Button -->
+<button class="px-2.5 py-1.5 rounded-full bg-surface-card hover:bg-surface-subtle text-outline hover:text-on-surface font-label-ui text-[12px] shadow-sm flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>新增标签</span>
+</button>
+</div>
+</div>
+<!-- Attachment & Invoice Dropzone with High-End Preview -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-ui text-label-ui text-outline uppercase tracking-wider">电子凭证 / 发票票据 (OCR Support)</span>
+<span class="font-body-sm text-[11px] text-outline">已接入智能小票面额识别</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+<!-- Drop area -->
+<div class="sm:col-span-2 p-space-md bg-surface-subtle rounded-xl flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-dim/30 transition-colors group">
+<div class="w-10 h-10 rounded-full bg-surface-card group-hover:scale-105 transition-transform flex items-center justify-center text-secondary shadow-sm mb-2">
+<span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+</div>
+<p class="font-label-ui text-label-ui text-on-surface">点击上传或将发票/收据凭证拖放至此</p>
+<p class="font-body-sm text-[11px] text-outline mt-0.5">支持 JPG, PNG, PDF 格式文件，单张不超过 15MB</p>
+</div>
+<!-- Uploaded preview mock -->
+<div class="bg-surface-subtle rounded-xl p-2.5 flex items-center gap-2.5 relative">
+<div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-surface-card">
+<img class="w-full h-full object-cover" data-alt="A macro photo of an authentic paper receipt from a hot pot restaurant with line items and clear stamped date, cinematic soft lighting in a modern financial office setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUzvwAWVzLkRIrJmDs_Uns8-1ShzuPwtwoRkpNx0LXLTlUCUEtVvqBSrFsZLWjEnhYi1cBiOUdrIvdxFrqlJp-2VRoRRee84PhIL6IR18xMgx3dKUsYP1Or7swhulS4-6PZZr4zp3ScV1XCQk5jQwxRBbsfhLYMc6nxdd9vAwhvGaAES_sQm0zSO07ujX92L6x03RHTFKCaOehc_OzGhChw2rLv1ViK7ZsGyUnBYE7sbPci3eNjmZA"/>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-label-ui text-label-ui text-on-surface truncate">invoice_0328.jpg</span>
+<span class="font-label-numeric-sm text-[10px] text-outline mt-0.5">1.4 MB · 已核验</span>
+<div class="flex items-center gap-1 mt-1 text-finance-income font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+<span>识别金额: ¥158.00</span>
+</div>
+</div>
+<button class="w-6 h-6 rounded-full bg-surface-card hover:bg-finance-expense-bg text-outline hover:text-finance-expense flex items-center justify-center shadow-sm" title="移除该附件" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Workbench Action Bar -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm pt-space-sm">
+<div class="flex items-center gap-space-xs w-full sm:w-auto">
+<button class="w-full sm:w-auto px-space-md py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-dim text-on-surface-variant font-label-ui text-label-ui transition-colors" id="btn-cancel" type="button">
+              取消返回
+            </button>
+<button class="w-full sm:w-auto px-space-md py-2.5 rounded-xl bg-surface-card hover:bg-surface-subtle text-on-surface font-label-ui text-label-ui shadow-sm transition-all flex items-center justify-center gap-1.5" id="btn-save-another" type="button">
+<span class="material-symbols-outlined text-[16px]">save_as</span>
+<span>保存并继续</span>
+</button>
+</div>
+<button class="w-full sm:w-auto px-space-xl py-2.5 rounded-xl bg-primary text-on-primary hover:bg-on-primary-fixed transition-colors font-label-ui text-label-ui shadow-md flex items-center justify-center gap-2" id="btn-submit" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>确认入账 (Enter)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Column: Auxiliary Realtime Preview & Day's Ledger Ledgering (4 Cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Instant Ledger Card Preview -->
+<div class="bg-surface-card rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-ui text-label-ui text-on-surface uppercase tracking-wider">即时入账卡片模拟</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-subtle text-outline font-label-numeric-sm text-[10px]">实时响应中</span>
+</div>
+<!-- Physical Receipt / Transaction Preview Mock -->
+<div class="bg-surface-subtle/70 rounded-xl p-space-md flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Subtle top pattern strip -->
+<div class="flex items-center justify-between border-b border-border-subtle/50 pb-2">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-finance-expense-bg text-finance-expense flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]" id="preview-icon">restaurant</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-[14px] text-on-surface leading-tight" id="preview-cat">餐饮美食 · 周末聚餐</span>
+<span class="font-body-sm text-[11px] text-outline" id="preview-date">2025-03-28 19:30</span>
+</div>
+</div>
+<div class="font-label-numeric-lg text-[20px] font-bold text-finance-expense text-right tracking-tight" id="preview-amount">
+              -¥158.00
+            </div>
+</div>
+<div class="flex flex-col gap-1 text-[12px]">
+<div class="flex justify-between items-center text-outline">
+<span>扣款账户</span>
+<span class="text-on-surface font-medium" id="preview-account">微信零钱</span>
+</div>
+<div class="flex justify-between items-center text-outline">
+<span>备注描述</span>
+<span class="text-on-surface truncate max-w-[170px]" id="preview-note">与高中同学聚餐火锅，AA制</span>
+</div>
+<div class="flex justify-between items-center text-outline">
+<span>标签属性</span>
+<span class="text-secondary font-label-numeric-sm text-[11px] truncate max-w-[170px]">#社交聚会 #周末 #AA制</span>
+</div>
+</div>
+<!-- Account Delta Projection Box -->
+<div class="mt-1 p-2.5 rounded-lg bg-surface-card flex flex-col gap-1 shadow-sm">
+<div class="flex items-center justify-between font-label-ui text-[11px]">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-secondary">trending_down</span>
+<span>账户余额变动预测</span>
+</span>
+<span class="text-finance-expense font-label-numeric-sm font-semibold">-¥158.00</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric-sm text-label-numeric-sm pt-1">
+<span class="text-outline">¥3,210.00</span>
+<span class="material-symbols-outlined text-outline text-[14px]">trending_flat</span>
+<span class="text-on-surface font-semibold bg-finance-income-bg text-finance-income px-1.5 py-0.5 rounded" id="preview-balance-after">¥3,052.00</span>
+</div>
+<p class="font-body-sm text-[10px] text-outline mt-0.5">结余仍高于设置的「日常零钱安全警戒线 (¥1,000.00)」</p>
+</div>
+</div>
+</div>
+<!-- Today's Transaction Log (Prevents Duplicate Entries) -->
+<div class="bg-surface-card rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">history_edu</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">今日已记账目</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface font-semibold">3 笔记录</span>
+</div>
+<!-- Today's Aggregate Widget -->
+<div class="grid grid-cols-2 gap-2 p-2.5 bg-surface-subtle rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-ui text-[11px] text-outline">今日支出累计</span>
+<span class="font-label-numeric-md text-label-numeric-md text-finance-expense font-bold mt-0.5">-¥196.00</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-ui text-[11px] text-outline">今日收入累计</span>
+<span class="font-label-numeric-md text-label-numeric-md text-finance-income font-bold mt-0.5">+¥0.00</span>
+</div>
+</div>
+<!-- Historical List Item 1 -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-subtle transition-colors group">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-on-surface group-hover:bg-surface-card transition-colors">
+<span class="material-symbols-outlined text-[16px]">coffee</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui text-on-surface">星巴克生椰拿铁</span>
+<span class="font-body-sm text-[11px] text-outline">08:45 · 微信零钱</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-md text-label-numeric-md text-finance-expense font-semibold">-¥38.00</span>
+<span class="font-label-ui text-[10px] text-outline">#咖啡茶饮</span>
+</div>
+</div>
+<!-- Historical List Item 2 -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-subtle transition-colors group">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-on-surface group-hover:bg-surface-card transition-colors">
+<span class="material-symbols-outlined text-[16px]">local_taxi</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui text-on-surface">滴滴快车通勤</span>
+<span class="font-body-sm text-[11px] text-outline">09:12 · 支付宝余额宝</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-md text-label-numeric-md text-finance-expense font-semibold">-¥42.00</span>
+<span class="font-label-ui text-[10px] text-outline">#交通出行</span>
+</div>
+</div>
+<!-- Historical List Item 3 -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-subtle transition-colors group">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-on-surface group-hover:bg-surface-card transition-colors">
+<span class="material-symbols-outlined text-[16px]">lunch_dining</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui text-on-surface">员工餐厅午间双人简餐</span>
+<span class="font-body-sm text-[11px] text-outline">12:30 · 招商银行卡</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-md text-label-numeric-md text-finance-expense font-semibold">-¥116.00</span>
+<span class="font-label-ui text-[10px] text-outline">#工作午餐</span>
+</div>
+</div>
+<a class="w-full py-2 rounded-xl bg-surface-subtle hover:bg-surface-dim/40 text-on-surface-variant font-label-ui text-[12px] flex items-center justify-center gap-1 transition-colors mt-1" data-path="transactions" href="#">
+<span>查看全部账目明细 (89笔)</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+<!-- Quick AI Audit Hint Card -->
+<div class="p-space-md rounded-xl bg-finance-warning-bg shadow-sm flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-finance-warning text-[20px] flex-shrink-0 mt-0.5">lightbulb</span>
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui text-on-surface">防漏记与重复核验提示</span>
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-1 leading-relaxed">
+            今日 12:30 您已有「员工餐厅午间双人简餐」记录。若该笔火锅聚餐包含午间已付分摊款，建议勾选 <strong class="text-on-surface">#AA制</strong> 并在备注中核对对方回款。
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Synchronization Logic -->
+<script>
+    (function() {
+      const amountInput = document.getElementById('amount-input');
+      const currencySign = document.getElementById('currency-sign');
+      const previewAmount = document.getElementById('preview-amount');
+      const previewCat = document.getElementById('preview-cat');
+      const previewAccount = document.getElementById('preview-account');
+      const previewDate = document.getElementById('preview-date');
+      const previewNote = document.getElementById('preview-note');
+      const previewBalanceAfter = document.getElementById('preview-balance-after');
+      const previewIcon = document.getElementById('preview-icon');
+      const accountSelect = document.getElementById('account-select');
+      const noteInput = document.getElementById('transaction-note');
+      const dateInput = document.getElementById('transaction-date');
+      const typeSelector = document.getElementById('type-selector');
+      let currentType = 'expense';
+
+      // Type Buttons Handler
+      typeSelector.querySelectorAll('.type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          typeSelector.querySelectorAll('.type-btn').forEach(b => {
+            b.className = 'type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all';
+          });
+          currentType = btn.dataset.type;
+          if (currentType === 'expense') {
+            btn.className = 'type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui bg-finance-expense text-on-secondary shadow-sm transition-all';
+            currencySign.className = 'font-headline-xl text-headline-xl text-finance-expense font-bold select-none leading-none';
+            previewAmount.className = 'font-label-numeric-lg text-[20px] font-bold text-finance-expense text-right tracking-tight';
+          } else if (currentType === 'income') {
+            btn.className = 'type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui bg-finance-income text-on-secondary shadow-sm transition-all';
+            currencySign.className = 'font-headline-xl text-headline-xl text-finance-income font-bold select-none leading-none';
+            previewAmount.className = 'font-label-numeric-lg text-[20px] font-bold text-finance-income text-right tracking-tight';
+          } else {
+            btn.className = 'type-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-label-ui text-label-ui bg-secondary text-on-secondary shadow-sm transition-all';
+            currencySign.className = 'font-headline-xl text-headline-xl text-secondary font-bold select-none leading-none';
+            previewAmount.className = 'font-label-numeric-lg text-[20px] font-bold text-secondary text-right tracking-tight';
+          }
+          syncPreview();
+        });
+      });
+
+      // Quick Amount Presets (+10, +50, +100)
+      document.querySelectorAll('.quick-amt-btn[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(amountInput.value) || 0;
+          const add = parseFloat(btn.dataset.add) || 0;
+          amountInput.value = (val + add).toFixed(2);
+          syncPreview();
+        });
+      });
+
+      // Round Amount
+      document.getElementById('btn-round-amt')?.addEventListener('click', () => {
+        const val = parseFloat(amountInput.value) || 0;
+        amountInput.value = Math.ceil(val).toFixed(2);
+        syncPreview();
+      });
+
+      // Category Switching (Tier 1)
+      const tier1Btns = document.querySelectorAll('.cat-tier1-btn');
+      tier1Btns.forEach(b => {
+        b.addEventListener('click', () => {
+          tier1Btns.forEach(btn => {
+            btn.className = 'cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-surface-subtle hover:bg-surface-dim/30 text-on-surface transition-all text-center gap-1.5';
+            btn.querySelector('div').className = 'w-8 h-8 rounded-full bg-surface-card flex items-center justify-center text-on-surface-variant';
+          });
+          b.className = 'cat-tier1-btn flex flex-col items-center justify-center p-3 rounded-xl bg-secondary text-on-secondary shadow-sm transition-all text-center gap-1.5';
+          b.querySelector('div').className = 'w-8 h-8 rounded-full bg-surface-card/20 flex items-center justify-center';
+          const name = b.querySelector('span:last-child').textContent;
+          const activeSub = document.querySelector('.subcat-btn.active-subcat')?.textContent || '';
+          previewCat.textContent = name + ' · ' + activeSub;
+          previewIcon.textContent = b.querySelector('.material-symbols-outlined').textContent;
+        });
+      });
+
+      // Subcategory Switching
+      const subcatBtns = document.querySelectorAll('.subcat-btn');
+      subcatBtns.forEach(sb => {
+        sb.addEventListener('click', () => {
+          subcatBtns.forEach(s => {
+            s.className = 'subcat-btn px-3 py-1 rounded-lg bg-surface-card text-on-surface font-label-ui text-[12px] hover:bg-surface-card/80 transition-colors';
+          });
+          sb.className = 'subcat-btn active-subcat px-3 py-1 rounded-lg bg-primary text-on-primary font-label-ui text-[12px] shadow-sm transition-colors';
+          const tier1Name = document.querySelector('.cat-tier1-btn.bg-secondary span:last-child')?.textContent || '餐饮美食';
+          previewCat.textContent = tier1Name + ' · ' + sb.textContent;
+        });
+      });
+
+      // Quick Date Buttons
+      document.querySelectorAll('.date-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const days = parseInt(btn.dataset.days, 10);
+          const now = new Date();
+          now.setDate(now.getDate() + days);
+          const y = now.getFullYear();
+          const m = String(now.getMonth() + 1).padStart(2, '0');
+          const d = String(now.getDate()).padStart(2, '0');
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          dateInput.value = `${y}-${m}-${d}T${hh}:${mm}`;
+          syncPreview();
+        });
+      });
+
+      // Tags Toggle
+      document.querySelectorAll('#tags-container .tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const isSelected = chip.classList.contains('bg-secondary/10');
+          if (isSelected) {
+            chip.className = 'tag-chip px-3 py-1.5 rounded-full bg-surface-subtle text-on-surface-variant hover:bg-surface-dim/30 font-label-ui text-[12px] flex items-center gap-1 transition-colors';
+            const icon = chip.querySelector('.material-symbols-outlined');
+            if (icon) icon.remove();
+          } else {
+            chip.className = 'tag-chip px-3 py-1.5 rounded-full bg-secondary/10 text-secondary font-label-ui text-[12px] flex items-center gap-1.5';
+            chip.insertAdjacentHTML('beforeend', '<span class="material-symbols-outlined text-[14px]">check</span>');
+          }
+        });
+      });
+
+      // Reset Action
+      document.getElementById('btn-reset')?.addEventListener('click', () => {
+        amountInput.value = '';
+        noteInput.value = '';
+        syncPreview();
+      });
+
+      function syncPreview() {
+        const amtVal = parseFloat(amountInput.value) || 0;
+        const prefix = currentType === 'expense' ? '-¥' : (currentType === 'income' ? '+¥' : '¥');
+        previewAmount.textContent = prefix + amtVal.toFixed(2);
+        previewNote.textContent = noteInput.value || '无特别说明';
+        previewDate.textContent = dateInput.value.replace('T', ' ');
+
+        const accMap = {
+          cmb: { name: '招商银行储蓄卡', base: 68240.00 },
+          alipay: { name: '支付宝余额宝', base: 52300.00 },
+          wechat: { name: '微信零钱', base: 3210.00 },
+          cgb: { name: '广发信用卡', base: -4820.00 }
+        };
+        const currentAcc = accMap[accountSelect.value] || accMap.wechat;
+        previewAccount.textContent = currentAcc.name;
+
+        let delta = currentType === 'expense' ? -amtVal : amtVal;
+        let finalBal = currentAcc.base + delta;
+        previewBalanceAfter.textContent = '¥' + finalBal.toLocaleString('zh-CN', { minimumFractionDigits: 2 });
+      }
+
+      amountInput.addEventListener('input', syncPreview);
+      noteInput.addEventListener('input', syncPreview);
+      dateInput.addEventListener('change', syncPreview);
+      accountSelect.addEventListener('change', syncPreview);
+
+      // Keyboard shortcut: Enter to submit
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btn-submit')?.click();
+        }
+      });
+    })();
+  </script>
+</div></main></div></body></html>

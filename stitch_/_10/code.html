@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>LedgerFlow 个人记账系统</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Manrope:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#0b1c30", "on-surface": "#0b1c30", "inverse-surface": "#213145", "surface-dim": "#cbdbf5", "secondary-container": "#316bf3", "finance-warning-bg": "#FFFBEB", "on-secondary-fixed": "#00174b", "on-error": "#ffffff", "on-primary-fixed": "#131b2e", "tertiary": "#000000", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "secondary-fixed-dim": "#b4c5ff", "surface-canvas": "#F8FAFC", "on-secondary-container": "#fefcff", "error-container": "#ffdad6", "outline-variant": "#c6c6cd", "finance-negative-balance": "#991B1B", "finance-warning-border": "#FDE68A", "on-tertiary-fixed": "#002113", "on-secondary-fixed-variant": "#003ea8", "surface-container-low": "#eff4ff", "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "finance-income": "#059669", "finance-warning": "#D97706", "surface": "#f8f9ff", "on-primary-fixed-variant": "#3f465c", "finance-expense-border": "#FECDD3", "tertiary-fixed": "#6ffbbe", "on-error-container": "#93000a", "on-tertiary-container": "#009668", "surface-tint": "#565e74", "primary-fixed-dim": "#bec6e0", "primary-container": "#131b2e", "surface-card": "#FFFFFF", "surface-variant": "#d3e4fe", "on-primary-container": "#7c839b", "surface-container-highest": "#d3e4fe", "finance-expense-bg": "#FFF1F2", "border-strong": "#CBD5E1", "outline": "#76777d", "finance-expense": "#E11D48", "surface-container": "#e5eeff", "tertiary-fixed-dim": "#4edea3", "on-tertiary-fixed-variant": "#005236", "inverse-on-surface": "#eaf1ff", "secondary-fixed": "#dbe1ff", "primary-fixed": "#dae2fd", "on-primary": "#ffffff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "background": "#f8f9ff", "surface-container-high": "#dce9ff", "tertiary-container": "#002113", "border-subtle": "#E2E8F0", "surface-subtle": "#F1F5F9", "finance-income-border": "#A7F3D0", "surface-container-lowest": "#ffffff", "primary": "#000000", "finance-income-bg": "#ECFDF5", "secondary": "#0051d5" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-md": "1rem", "sidebar-width": "260px", "space-xl": "2rem", "space-sm": "0.75rem", "space-xs": "0.5rem", "space-2xs": "0.25rem", "space-2xl": "3rem", "sidebar-collapsed-width": "72px", "table-row-height": "48px", "space-lg": "1.5rem", "topbar-height": "64px" }, "fontFamily": { "label-ui": ["Inter"], "headline-xl-mobile": ["Manrope"], "headline-sm": ["Manrope"], "body-lg": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-numeric-sm": ["JetBrains Mono"], "headline-lg": ["Manrope"], "label-numeric-lg": ["JetBrains Mono"], "headline-xl": ["Manrope"], "label-numeric-md": ["JetBrains Mono"], "headline-md": ["Manrope"] }, "fontSize": { "label-ui": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-numeric-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-numeric-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-numeric-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface-canvas font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-card z-40 flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 flex items-center gap-space-xs px-space-md flex-shrink-0"><img alt="LedgerFlow 个人记账系统 Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UK9sFlCde5uQQQu5mHpLJWDcIcI-5mbdd3pnd0zUFl5NW3gyGvmuLjm_h_yyBDeM4yMmxEVAtCUQZ8VKz5HqHwXKa18DNqbxp1G0fi_T3pWtNstzmHk5zQ2iIMEdKU1EaJ7r3mNC8MHhiIgwEIX3sCggwS2u3hdZWy4J72XRLfDiZWuS7i6tIvflCF9g_7aM0-blAxlmJH1oCR1tuFfFzHJrI9is8Dfz_5ZzpzBiy1vIhUu1c5nIDpdb8"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">LedgerFlow</span><span class="font-label-ui text-[10px] text-on-surface-variant tracking-wider uppercase leading-tight mt-0.5">Fiscal Precision</span></div></div><div class="flex-1 overflow-y-auto px-space-xs py-space-sm space-y-space-md"><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">核心概览</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span>仪表盘</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">记账管理</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="transactions" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span>账目明细</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="record" href="#"><span class="material-symbols-outlined text-[18px]">post_add</span><span>快速记账</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">分析报表</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="reports" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span><span>统计报表</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">资产与配置</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="accounts" href="#"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span>账户管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="categories" href="#"><span class="material-symbols-outlined text-[18px]">category</span><span>分类设置</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="tags" href="#"><span class="material-symbols-outlined text-[18px]">label</span><span>标签管理</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">进阶规划</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="budget" href="#"><span class="material-symbols-outlined text-[18px]">pie_chart</span><span>预算管理</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl transition-colors bg-secondary text-on-secondary font-semibold shadow-sm" data-path="import-export" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span>数据导入导出</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>系统设置</span></a></nav></div></div><div class="p-space-sm bg-surface-subtle/50"><div class="flex items-center justify-between p-space-xs rounded-xl bg-surface-card"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-secondary text-[16px]">shield</span></div><div class="flex flex-col"><span class="font-label-ui text-[11px] text-on-surface">PRO LEDGER</span><span class="font-body-sm text-[10px] text-outline">安全审计已启用</span></div></div><span class="material-symbols-outlined text-finance-income text-[16px]">verified</span></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-card/90 backdrop-blur-md z-30 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><a class="inline-flex items-center gap-space-2xs h-[38px] px-space-md bg-secondary text-on-secondary hover:bg-secondary-container transition-colors rounded-xl font-label-ui text-label-ui shadow-sm flex-shrink-0" data-path="record" href="#"><span class="material-symbols-outlined text-[18px]">add</span><span>记一笔</span></a><div class="relative flex items-center w-full max-w-md"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-[38px] pl-9 pr-14 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all placeholder:text-outline" placeholder="搜索收支交易、分类、凭证流水..." type="text"/><kbd class="absolute right-3 px-1.5 py-0.5 bg-surface-card text-on-surface-variant font-label-numeric-sm text-[11px] rounded shadow-[0_1px_2px_rgba(0,0,0,0.05)]">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1.5 bg-finance-income-bg text-finance-income rounded-full font-label-ui text-label-ui"><span class="material-symbols-outlined text-[16px]">trending_up</span><span>当月结余 +¥18,420.00</span></div><button class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="切换主题" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><button class="relative w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="消息通知" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-finance-expense"></span></button><div class="flex items-center gap-space-xs pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col text-left"><span class="font-label-ui text-label-ui text-on-surface leading-none">主管理员</span><span class="font-body-sm text-[11px] text-outline leading-tight mt-0.5">admin@ledger.flow</span></div><a class="w-8 h-8 rounded-xl flex items-center justify-center text-outline hover:text-finance-expense hover:bg-finance-expense-bg transition-colors ml-1" data-path="login" href="#" title="退出登录"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></div></header><main class="relative pt-16 bg-surface-canvas min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Subtle decorative ambient glows (scoped within main content container) -->
+<div class="relative w-full">
+<div class="absolute -top-12 -right-8 w-96 h-96 bg-secondary/5 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-48 left-1/3 w-80 h-80 bg-tertiary-fixed-dim/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<!-- Breadcrumbs and Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+<div class="space-y-space-2xs">
+<nav class="flex items-center gap-space-xs font-body-sm text-body-sm text-outline">
+<span class="hover:text-on-surface cursor-pointer">进阶规划</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-medium">数据导入导出</span>
+<span class="ml-space-2xs px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-ui text-[10px] tracking-wider uppercase">Phase 2</span>
+</nav>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">数据备份与迁移 (Data Portability)</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+          支持结构化 CSV 模板记账流水批量导入、全量与自定义时间段账目 Excel / CSV 格式导出与完整性校验。
+        </p>
+</div>
+<!-- Live Pipeline Health Badge -->
+<div class="flex items-center gap-space-sm bg-surface-card p-space-xs pr-space-md rounded-xl shadow-sm self-start md:self-auto">
+<div class="w-9 h-9 rounded-lg bg-finance-income-bg flex items-center justify-center text-finance-income">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui text-on-surface">UTF-8 RFC 4180 协议就绪</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">内存极速校验引擎 v2.4</span>
+</div>
+</div>
+</div>
+<!-- Primary Bento Grid Section -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-xl items-start">
+<!-- DATA IMPORT COLUMN (XL: 7 cols) -->
+<div class="xl:col-span-7 flex flex-col space-y-space-lg">
+<!-- Main Card: Import Core -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col space-y-space-lg">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">publish</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">批量导入账目流水</h2>
+<span class="font-body-sm text-body-sm text-outline">三步完成脱机账单清洗与入库归档</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-subtle font-label-numeric-sm text-label-numeric-sm text-on-surface-variant">
+              支持最大 5,000 行/次
+            </span>
+</div>
+<!-- Step 1: Download Standard Template Box -->
+<div class="bg-surface-subtle/70 rounded-xl p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-surface-card shadow-xs flex items-center justify-center text-on-surface font-label-ui text-[12px] flex-shrink-0 mt-0.5">
+                1
+              </div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface text-[14px]">标准记账 CSV 规范模板</span>
+<span class="font-label-numeric-sm text-[11px] text-outline font-medium">ledger_template.csv</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                  标准包含字段：<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">日期</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">收支类型</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">一级分类</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">二级分类</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">账户名</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">金额</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">备注</code>、<code class="px-1 py-0.5 bg-surface-card rounded text-secondary font-label-numeric-sm text-[11px]">标签</code>。
+                </p>
+</div>
+</div>
+<button class="inline-flex items-center justify-center gap-space-2xs h-[38px] px-space-md bg-surface-card hover:bg-surface-container text-on-surface font-label-ui text-label-ui rounded-xl shadow-xs transition-all flex-shrink-0 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+<span>下载标准模板</span>
+</button>
+</div>
+<!-- Step 2: Drag and Drop Zone -->
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-surface-card shadow-xs flex items-center justify-center text-on-surface font-label-ui text-[12px]">
+                2
+              </div>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[14px]">上传解析 CSV 文件</span>
+</div>
+<div class="relative group cursor-pointer rounded-xl p-space-xl bg-surface-canvas hover:bg-surface-subtle transition-all duration-200 flex flex-col items-center justify-center text-center" id="drop-zone">
+<input accept=".csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="file-input" type="file"/>
+<!-- Floating Icon Stage -->
+<div class="w-14 h-14 rounded-2xl bg-surface-card shadow-sm flex items-center justify-center text-secondary mb-space-sm group-hover:scale-110 group-hover:text-secondary-container transition-transform">
+<span class="material-symbols-outlined text-[32px]">upload_file</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">
+                点击或将 CSV 账目文件拖拽至此区域
+              </span>
+<p class="font-body-sm text-body-sm text-outline max-w-sm mb-space-sm">
+                支持标准 UTF-8 编码 CSV 文件，系统自动过滤并校对首行标题与列宽映射
+              </p>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-numeric-sm text-[11px] bg-surface-card px-space-sm py-1 rounded-full shadow-xs">
+<span class="material-symbols-outlined text-[14px] text-finance-income">check_circle</span>
+<span>单次上限 5,000 条流水</span>
+<span class="text-outline">/</span>
+<span>最大 20 MB</span>
+</div>
+</div>
+<!-- Attached File State Simulation Card -->
+<div class="flex items-center justify-between p-space-sm bg-finance-income-bg/60 rounded-xl">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-lg bg-finance-income text-on-primary flex items-center justify-center flex-shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[20px]">table_chart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-md text-label-numeric-md text-on-surface truncate font-semibold">
+                      alipay_wechat_sync_202503.csv
+                    </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-finance-income text-on-primary font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">done_all</span>已就绪
+                    </span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">
+                    142 KB · 86 条待入库流水 · 匹配率 97.7%
+                  </span>
+</div>
+</div>
+<div class="flex items-center gap-2 flex-shrink-0">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-card transition-colors" title="重新解析" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-finance-expense hover:bg-finance-expense-bg transition-colors" title="移除文件" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Step 3: Parse Result / Table Preview -->
+<div class="space-y-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-surface-card shadow-xs flex items-center justify-center text-on-surface font-label-ui text-[12px]">
+                  3
+                </div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[14px]">数据校验与映射明细</span>
+</div>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">
+                预览前 5 笔样例
+              </span>
+</div>
+<!-- Summary Status Bar -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between p-space-sm bg-surface-subtle rounded-xl gap-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-finance-warning text-[20px]">info</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+                  已成功解析 <strong class="font-label-numeric-sm text-on-surface">86</strong> 条数据，其中 <strong class="font-label-numeric-sm text-finance-income">84</strong> 条校验合格，<strong class="font-label-numeric-sm text-finance-warning">2</strong> 条存在警告或需要映射。
+                </span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-ui text-outline self-end sm:self-auto">
+<span class="inline-block w-2 h-2 rounded-full bg-finance-income"></span> 84 正常
+                <span class="inline-block w-2 h-2 rounded-full bg-finance-warning ml-2"></span> 2 预警
+                <span class="inline-block w-2 h-2 rounded-full bg-finance-expense ml-2"></span> 0 错误
+              </div>
+</div>
+<!-- Data Table Enclosure -->
+<div class="overflow-x-auto rounded-xl bg-surface-canvas shadow-xs">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-subtle font-label-ui text-label-ui text-outline uppercase tracking-wider">
+<th class="py-2.5 px-3">#</th>
+<th class="py-2.5 px-3">原始日期</th>
+<th class="py-2.5 px-3">导入分类 & 映射目标</th>
+<th class="py-2.5 px-3">匹配账户</th>
+<th class="py-2.5 px-3 text-right">金额</th>
+<th class="py-2.5 px-3">校验状态</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-subtle">
+<!-- Row 1: Valid Expense -->
+<tr class="hover:bg-surface-card transition-colors">
+<td class="py-2.5 px-3 font-label-numeric-sm text-outline">01</td>
+<td class="py-2.5 px-3 font-label-numeric-sm text-on-surface">2025-03-02</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-card text-on-surface font-label-ui text-[11px] shadow-2xs">餐饮美食 / 午餐便当</span>
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_right_alt</span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-ui text-[11px]">餐饮消费</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">credit_card</span>
+<span class="font-body-sm text-[13px] text-on-surface">招商银行储蓄卡</span>
+</div>
+</td>
+<td class="py-2.5 px-3 text-right font-label-numeric-sm text-finance-expense font-semibold">
+                      -¥42.50
+                    </td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">check</span>校验合格
+                      </span>
+</td>
+</tr>
+<!-- Row 2: Valid Income -->
+<tr class="hover:bg-surface-card transition-colors">
+<td class="py-2.5 px-3 font-label-numeric-sm text-outline">02</td>
+<td class="py-2.5 px-3 font-label-numeric-sm text-on-surface">2025-03-01</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-card text-on-surface font-label-ui text-[11px] shadow-2xs">薪资收益 / 二月工资</span>
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_right_alt</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-ui text-[11px]">职业薪酬</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-finance-income">account_balance</span>
+<span class="font-body-sm text-[13px] text-on-surface">工商银行主卡</span>
+</div>
+</td>
+<td class="py-2.5 px-3 text-right font-label-numeric-sm text-finance-income font-semibold">
+                      +¥26,800.00
+                    </td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">check</span>校验合格
+                      </span>
+</td>
+</tr>
+<!-- Row 3: Warning Category Not Defined -->
+<tr class="hover:bg-surface-card transition-colors bg-finance-warning-bg/40">
+<td class="py-2.5 px-3 font-label-numeric-sm text-outline">03</td>
+<td class="py-2.5 px-3 font-label-numeric-sm text-on-surface">2025-03-01</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-finance-warning/10 text-finance-warning font-label-ui text-[11px]">Apple 订阅费</span>
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_right_alt</span>
+<span class="px-2 py-0.5 rounded bg-surface-card text-on-surface-variant font-label-ui text-[11px]">默认 [日常支出]</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">credit_card</span>
+<span class="font-body-sm text-[13px] text-on-surface">支付宝余额宝</span>
+</div>
+</td>
+<td class="py-2.5 px-3 text-right font-label-numeric-sm text-finance-expense font-semibold">
+                      -¥18.00
+                    </td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-warning-bg text-finance-warning font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">warning</span>分类未定义已归纳
+                      </span>
+</td>
+</tr>
+<!-- Row 4: Valid Expense -->
+<tr class="hover:bg-surface-card transition-colors">
+<td class="py-2.5 px-3 font-label-numeric-sm text-outline">04</td>
+<td class="py-2.5 px-3 font-label-numeric-sm text-on-surface">2025-02-28</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-card text-on-surface font-label-ui text-[11px] shadow-2xs">交通出行 / 地铁乘车</span>
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_right_alt</span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-ui text-[11px]">公共交通</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">contactless</span>
+<span class="font-body-sm text-[13px] text-on-surface">市政交通一卡通</span>
+</div>
+</td>
+<td class="py-2.5 px-3 text-right font-label-numeric-sm text-finance-expense font-semibold">
+                      -¥6.00
+                    </td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">check</span>校验合格
+                      </span>
+</td>
+</tr>
+<!-- Row 5: Warning Tag Mismatch -->
+<tr class="hover:bg-surface-card transition-colors bg-finance-warning-bg/40">
+<td class="py-2.5 px-3 font-label-numeric-sm text-outline">05</td>
+<td class="py-2.5 px-3 font-label-numeric-sm text-on-surface">2025-02-27</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-card text-on-surface font-label-ui text-[11px]">商务宴请 / 客户招待</span>
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_right_alt</span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-ui text-[11px]">商务应酬</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">credit_card</span>
+<span class="font-body-sm text-[13px] text-on-surface">招商银行储蓄卡</span>
+</div>
+</td>
+<td class="py-2.5 px-3 text-right font-label-numeric-sm text-finance-expense font-semibold">
+                      -¥640.00
+                    </td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-warning-bg text-finance-warning font-label-ui text-[10px]">
+<span class="material-symbols-outlined text-[12px]">edit_note</span>标签已自动创建
+                      </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Import Action Bar -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<input checked="" class="rounded text-secondary focus:ring-0 cursor-pointer" id="dedup-check" type="checkbox"/>
+<label class="cursor-pointer" for="dedup-check">开启智能去重（自动比对日期、金额、商户防止重复记账）</label>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="h-[38px] px-space-md bg-surface-subtle hover:bg-surface-container text-on-surface-variant rounded-xl font-label-ui text-label-ui transition-colors cursor-pointer" type="button">
+                  取消导入
+                </button>
+<button class="h-[38px] px-space-md bg-primary hover:bg-inverse-surface text-on-primary rounded-xl font-label-ui text-label-ui shadow-sm transition-colors flex items-center gap-space-2xs cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px]">cloud_done</span>
+<span>确认入库 (84 笔)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Data Visual Card: Import Quality Breakdown -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<!-- Inline SVG Pie/Donut Chart Representation -->
+<div class="relative w-16 h-16 flex items-center justify-center flex-shrink-0">
+<svg class="w-16 h-16 transform -rotate-90" viewbox="0 0 36 36">
+<!-- Background track -->
+<circle class="text-surface-subtle" cx="18" cy="18" fill="transparent" r="14" stroke="currentColor" stroke-width="4"></circle>
+<!-- Income portion (84/86 = ~97.6%) -->
+<circle class="text-finance-income" cx="18" cy="18" fill="transparent" r="14" stroke="currentColor" stroke-dasharray="85.9, 100" stroke-linecap="round" stroke-width="4"></circle>
+<!-- Warning portion (~2.4%) -->
+<circle class="text-finance-warning" cx="18" cy="18" fill="transparent" r="14" stroke="currentColor" stroke-dasharray="2.1, 100" stroke-dashoffset="-85.9" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="absolute font-label-numeric-sm text-[12px] font-bold text-on-surface">97%</span>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-ui text-label-ui uppercase tracking-wider text-outline">数据完整性质量评估</span>
+<p class="font-headline-sm text-headline-sm text-on-surface">高匹配度批量导入</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                经检测，86 笔明细中 100% 账户实体完全匹配，仅需对 2 处模糊分类进行默认归并。
+              </p>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 font-label-ui text-label-ui text-secondary hover:underline flex-shrink-0" data-path="categories" href="#">
+<span>前往维护分类字典</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- DATA EXPORT COLUMN (XL: 5 cols) -->
+<div class="xl:col-span-5 flex flex-col space-y-space-lg">
+<!-- Main Card: Export Configuration -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col space-y-space-lg">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-finance-income-bg flex items-center justify-center text-finance-income">
+<span class="material-symbols-outlined text-[18px]">cloud_download</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">数据归档与导出</h2>
+<span class="font-body-sm text-body-sm text-outline">按需生成格式化财务凭据档案</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-subtle font-label-ui text-[10px] text-outline uppercase tracking-wider">
+              Ready
+            </span>
+</div>
+<!-- Time Frame Segment Selection -->
+<div class="space-y-space-xs">
+<label class="font-label-ui text-label-ui text-on-surface">导出时间跨度</label>
+<div class="grid grid-cols-3 gap-1.5 p-1 bg-surface-subtle rounded-xl text-center">
+<button class="py-1.5 rounded-lg bg-surface-card text-on-surface font-label-ui text-label-ui shadow-xs" type="button">
+                本月 (2025-03)
+              </button>
+<button class="py-1.5 rounded-lg hover:bg-surface-card/60 text-on-surface-variant font-label-ui text-label-ui transition-all" type="button">
+                最近三月
+              </button>
+<button class="py-1.5 rounded-lg hover:bg-surface-card/60 text-on-surface-variant font-label-ui text-label-ui transition-all" type="button">
+                全年 (2025)
+              </button>
+<button class="py-1.5 rounded-lg hover:bg-surface-card/60 text-on-surface-variant font-label-ui text-label-ui transition-all" type="button">
+                全部历史数据
+              </button>
+<button class="col-span-2 py-1.5 rounded-lg hover:bg-surface-card/60 text-on-surface-variant font-label-ui text-label-ui transition-all flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>自定义日期范围...</span>
+</button>
+</div>
+</div>
+<!-- Custom Range Input Demo (Active or expanded state indicator) -->
+<div class="p-space-sm bg-surface-canvas rounded-xl flex items-center justify-between gap-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-outline">date_range</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface">2025-01-01</span>
+<span class="text-outline">至</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface">2025-03-31</span>
+</div>
+<span class="font-label-numeric-sm text-[11px] text-outline">共 90 天流水</span>
+</div>
+<!-- Dimension Checklist -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-ui text-label-ui text-on-surface">包含数据维度</label>
+<span class="font-label-ui text-[11px] text-secondary cursor-pointer hover:underline">全选</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-canvas hover:bg-surface-subtle cursor-pointer transition-colors">
+<input checked="" class="rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">账目流水明细</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-canvas hover:bg-surface-subtle cursor-pointer transition-colors">
+<input checked="" class="rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">账户期末余额表</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-canvas hover:bg-surface-subtle cursor-pointer transition-colors">
+<input checked="" class="rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">分类汇总报表</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-canvas hover:bg-surface-subtle cursor-pointer transition-colors">
+<input checked="" class="rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">关联自定义标签</span>
+</label>
+</div>
+</div>
+<!-- Trigger Export Buttons -->
+<div class="space-y-2 pt-space-xs">
+<!-- Green Primary Excel Action -->
+<button class="w-full h-11 px-space-md bg-finance-income hover:bg-finance-income/90 text-on-primary rounded-xl font-label-ui text-label-ui shadow-sm flex items-center justify-between transition-all cursor-pointer" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">table_view</span>
+<span>导出为 Excel (.xlsx) 表格</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-on-primary/20 text-on-primary text-[10px] uppercase font-bold tracking-wider">
+                推荐
+              </span>
+</button>
+<!-- Secondary CSV Action -->
+<button class="w-full h-11 px-space-md bg-surface-canvas hover:bg-surface-subtle text-secondary rounded-xl font-label-ui text-label-ui flex items-center justify-center gap-2 transition-all cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+<span>导出为 CSV (.csv) 纯文本</span>
+</button>
+</div>
+</div>
+<!-- Recent Export History List Card -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-outline text-[18px]">history</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">历史导出备份记录</h3>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">自动保留 30 天</span>
+</div>
+<div class="space-y-2">
+<!-- History Item 1 -->
+<div class="p-space-sm rounded-xl bg-surface-canvas hover:bg-surface-subtle transition-all flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-finance-income-bg text-finance-income flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface font-semibold truncate">
+                    LedgerFlow_Full_Backup_2025-03-01.xlsx
+                  </span>
+<div class="flex items-center gap-2 font-body-sm text-[11px] text-outline">
+<span>2.4 MB</span>
+<span>·</span>
+<span>284 笔</span>
+<span>·</span>
+<span>2025-03-01 23:00</span>
+</div>
+</div>
+</div>
+<button class="inline-flex items-center gap-1 font-label-ui text-label-ui text-secondary hover:text-secondary-container flex-shrink-0 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>重新下载</span>
+</button>
+</div>
+<!-- History Item 2 -->
+<div class="p-space-sm rounded-xl bg-surface-canvas hover:bg-surface-subtle transition-all flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">data_object</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface font-semibold truncate">
+                    Transactions_Q4_2024_TaxReport.csv
+                  </span>
+<div class="flex items-center gap-2 font-body-sm text-[11px] text-outline">
+<span>810 KB</span>
+<span>·</span>
+<span>1,420 笔</span>
+<span>·</span>
+<span>2025-01-15 14:22</span>
+</div>
+</div>
+</div>
+<button class="inline-flex items-center gap-1 font-label-ui text-label-ui text-secondary hover:text-secondary-container flex-shrink-0 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>重新下载</span>
+</button>
+</div>
+<!-- History Item 3 -->
+<div class="p-space-sm rounded-xl bg-surface-canvas hover:bg-surface-subtle transition-all flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-finance-income-bg text-finance-income flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface font-semibold truncate">
+                    LedgerFlow_Full_Backup_2024-Annual.xlsx
+                  </span>
+<div class="flex items-center gap-2 font-body-sm text-[11px] text-outline">
+<span>9.1 MB</span>
+<span>·</span>
+<span>4,890 笔</span>
+<span>·</span>
+<span>2025-01-01 02:15</span>
+</div>
+</div>
+</div>
+<button class="inline-flex items-center gap-1 font-label-ui text-label-ui text-secondary hover:text-secondary-container flex-shrink-0 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>重新下载</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Security, Portability & Privacy Footnote Banner -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center flex-shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[22px]">lock</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">本地私有沙盒解析保证</span>
+<p class="font-body-sm text-body-sm text-outline">
+            LedgerFlow 在客户端浏览器端内完成 CSV 与 Excel 二进制解析与敏感信息去标识化，您的账目明细不会经过未经加密的中间商传输。
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-label-numeric-sm text-[12px] text-on-surface-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[16px] text-finance-income">shield</span>
+<span>SHA-256 校验和可用</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interaction for Drag and Drop Zone feedback
+  (function() {
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+
+    if (dropZone && fileInput) {
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('bg-surface-subtle', 'scale-[0.99]');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('bg-surface-subtle', 'scale-[0.99]');
+        }, false);
+      });
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+          // Subtle visual nudge indicating selection
+          dropZone.classList.add('bg-finance-income-bg/30');
+        }
+      });
+    }
+  })();
+</script></main></div></body></html>

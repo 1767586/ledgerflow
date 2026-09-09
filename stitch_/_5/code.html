@@ -1,0 +1,710 @@
+<!DOCTYPE html><html lang="zh-CN" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><title>LedgerFlow 个人记账系统</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;family=Manrope:wght@100..900&amp;display=swap" rel="stylesheet"><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#0b1c30", "on-surface": "#0b1c30", "inverse-surface": "#213145", "surface-dim": "#cbdbf5", "secondary-container": "#316bf3", "finance-warning-bg": "#FFFBEB", "on-secondary-fixed": "#00174b", "on-error": "#ffffff", "on-primary-fixed": "#131b2e", "tertiary": "#000000", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "secondary-fixed-dim": "#b4c5ff", "surface-canvas": "#F8FAFC", "on-secondary-container": "#fefcff", "error-container": "#ffdad6", "outline-variant": "#c6c6cd", "finance-negative-balance": "#991B1B", "finance-warning-border": "#FDE68A", "on-tertiary-fixed": "#002113", "on-secondary-fixed-variant": "#003ea8", "surface-container-low": "#eff4ff", "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "finance-income": "#059669", "finance-warning": "#D97706", "surface": "#f8f9ff", "on-primary-fixed-variant": "#3f465c", "finance-expense-border": "#FECDD3", "tertiary-fixed": "#6ffbbe", "on-error-container": "#93000a", "on-tertiary-container": "#009668", "surface-tint": "#565e74", "primary-fixed-dim": "#bec6e0", "primary-container": "#131b2e", "surface-card": "#FFFFFF", "surface-variant": "#d3e4fe", "on-primary-container": "#7c839b", "surface-container-highest": "#d3e4fe", "finance-expense-bg": "#FFF1F2", "border-strong": "#CBD5E1", "outline": "#76777d", "finance-expense": "#E11D48", "surface-container": "#e5eeff", "tertiary-fixed-dim": "#4edea3", "on-tertiary-fixed-variant": "#005236", "inverse-on-surface": "#eaf1ff", "secondary-fixed": "#dbe1ff", "primary-fixed": "#dae2fd", "on-primary": "#ffffff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "background": "#f8f9ff", "surface-container-high": "#dce9ff", "tertiary-container": "#002113", "border-subtle": "#E2E8F0", "surface-subtle": "#F1F5F9", "finance-income-border": "#A7F3D0", "surface-container-lowest": "#ffffff", "primary": "#000000", "finance-income-bg": "#ECFDF5", "secondary": "#0051d5" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-md": "1rem", "sidebar-width": "260px", "space-xl": "2rem", "space-sm": "0.75rem", "space-xs": "0.5rem", "space-2xs": "0.25rem", "space-2xl": "3rem", "sidebar-collapsed-width": "72px", "table-row-height": "48px", "space-lg": "1.5rem", "topbar-height": "64px" }, "fontFamily": { "label-ui": ["Inter"], "headline-xl-mobile": ["Manrope"], "headline-sm": ["Manrope"], "body-lg": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-numeric-sm": ["JetBrains Mono"], "headline-lg": ["Manrope"], "label-numeric-lg": ["JetBrains Mono"], "headline-xl": ["Manrope"], "label-numeric-md": ["JetBrains Mono"], "headline-md": ["Manrope"] }, "fontSize": { "label-ui": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-numeric-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-numeric-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-numeric-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface-canvas font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-card z-40 flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 flex items-center gap-space-xs px-space-md flex-shrink-0"><img alt="LedgerFlow 个人记账系统 Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UK9sFlCde5uQQQu5mHpLJWDcIcI-5mbdd3pnd0zUFl5NW3gyGvmuLjm_h_yyBDeM4yMmxEVAtCUQZ8VKz5HqHwXKa18DNqbxp1G0fi_T3pWtNstzmHk5zQ2iIMEdKU1EaJ7r3mNC8MHhiIgwEIX3sCggwS2u3hdZWy4J72XRLfDiZWuS7i6tIvflCF9g_7aM0-blAxlmJH1oCR1tuFfFzHJrI9is8Dfz_5ZzpzBiy1vIhUu1c5nIDpdb8"><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">LedgerFlow</span><span class="font-label-ui text-[10px] text-on-surface-variant tracking-wider uppercase leading-tight mt-0.5">Fiscal Precision</span></div></div><div class="flex-1 overflow-y-auto px-space-xs py-space-sm space-y-space-md"><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">核心概览</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span class="">仪表盘</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">记账管理</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="transactions" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="">账目明细</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="record" href="#"><span class="material-symbols-outlined text-[18px]">post_add</span><span class="">快速记账</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">分析报表</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="reports" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span><span class="">统计报表</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">资产与配置</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl transition-colors bg-secondary text-on-secondary font-semibold shadow-sm" data-path="accounts" href="#"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span class="">账户管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="categories" href="#"><span class="material-symbols-outlined text-[18px]">category</span><span class="">分类设置</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="tags" href="#"><span class="material-symbols-outlined text-[18px]">label</span><span class="">标签管理</span></a></nav></div><div class="space-y-space-2xs"><div class="px-space-sm py-space-2xs font-label-ui text-label-ui text-outline uppercase tracking-wider">进阶规划</div><nav class="space-y-0.5" data-active-classes="bg-secondary text-on-secondary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="budget" href="#"><span class="material-symbols-outlined text-[18px]">pie_chart</span><span class="">预算管理</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="import-export" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span class="">数据导入导出</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-body-md" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="">系统设置</span></a></nav></div></div><div class="p-space-sm bg-surface-subtle/50"><div class="flex items-center justify-between p-space-xs rounded-xl bg-surface-card"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-secondary text-[16px]">shield</span></div><div class="flex flex-col"><span class="font-label-ui text-[11px] text-on-surface">PRO LEDGER</span><span class="font-body-sm text-[10px] text-outline">安全审计已启用</span></div></div><span class="material-symbols-outlined text-finance-income text-[16px]">verified</span></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-card/90 backdrop-blur-md z-30 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><a class="inline-flex items-center gap-space-2xs h-[38px] px-space-md bg-secondary text-on-secondary hover:bg-secondary-container transition-colors rounded-xl font-label-ui text-label-ui shadow-sm flex-shrink-0" data-path="record" href="#"><span class="material-symbols-outlined text-[18px]">add</span><span class="">记一笔</span></a><div class="relative flex items-center w-full max-w-md"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-[38px] pl-9 pr-14 bg-surface-subtle focus:bg-surface-card text-on-surface rounded-xl font-body-md text-body-md outline-none transition-all placeholder:text-outline" placeholder="搜索收支交易、分类、凭证流水..." type="text"><kbd class="absolute right-3 px-1.5 py-0.5 bg-surface-card text-on-surface-variant font-label-numeric-sm text-[11px] rounded shadow-[0_1px_2px_rgba(0,0,0,0.05)]">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1.5 bg-finance-income-bg text-finance-income rounded-full font-label-ui text-label-ui"><span class="material-symbols-outlined text-[16px]">trending_up</span><span class="">当月结余 +¥18,420.00</span></div><button class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="切换主题" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><button class="relative w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface transition-colors" title="消息通知" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-finance-expense"></span></button><div class="flex items-center gap-space-xs pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col text-left"><span class="font-label-ui text-label-ui text-on-surface leading-none">主管理员</span><span class="font-body-sm text-[11px] text-outline leading-tight mt-0.5">admin@ledger.flow</span></div><a class="w-8 h-8 rounded-xl flex items-center justify-center text-outline hover:text-finance-expense hover:bg-finance-expense-bg transition-colors ml-1" data-path="login" href="#" title="退出登录"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></div></header><main class="relative pt-16 bg-surface-canvas min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Toast Notification Bar (Simulated feedback banner) -->
+<div class="hidden mb-space-md bg-surface-container-low rounded-xl p-space-md shadow-sm transition-all duration-300" id="recalculate-toast">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">sync</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">余额核验与重算已就绪</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">系统将以各账户初始金额为基准，穿透校验关联全部 742 笔已审核流水，校准实时账面净值。</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 bg-secondary text-on-secondary rounded-xl font-label-ui text-label-ui hover:bg-secondary-container transition-colors" onclick="executeRecalculate()">
+          立即执行校验
+        </button>
+<button class="text-on-surface-variant hover:text-on-surface p-1" onclick="dismissToast()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-lg">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">资金账户管理</h1>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary bg-surface-container px-space-xs py-0.5 rounded-full">6 ACCOUNTS</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+        集中管理现金、借记卡、数字钱包及信贷负债，实时掌控实际资金流动性储备与敞口风险。
+      </p>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 bg-surface-card hover:bg-surface-subtle text-on-surface rounded-xl font-label-ui text-label-ui shadow-sm transition-all" onclick="showToast()">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">refresh</span>
+<span class="">重新计算余额</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 bg-secondary text-on-secondary hover:bg-secondary-container rounded-xl font-label-ui text-label-ui shadow-sm transition-all" onclick="toggleModal(true)">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="">新增账户</span>
+</button>
+</div>
+</div>
+<!-- Account Overview Metric Strip (4 Stat Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-xl">
+<!-- Card 1: 净资产总额 -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-ui text-label-ui tracking-wider uppercase">净资产总额 (Net Assets)</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-[16px]">account_balance</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-label-numeric-lg text-[26px] leading-tight text-on-surface">¥142,580.00</span>
+</div>
+<div class="flex items-center gap-space-xs font-body-sm text-body-sm">
+<span class="inline-flex items-center gap-0.5 text-finance-income font-label-numeric-sm">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +3.8%
+        </span>
+<span class="text-outline">对比上月结算日</span>
+</div>
+</div>
+<!-- Card 2: 储蓄与流动资金 -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-ui text-label-ui tracking-wider uppercase">储蓄与流动资金 (Liquidity)</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-finance-income text-[16px]">savings</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-label-numeric-lg text-[26px] leading-tight text-on-surface">¥147,400.00</span>
+</div>
+<div class="flex items-center gap-space-xs font-body-sm text-body-sm text-outline">
+<span class="font-label-numeric-sm text-on-surface">3 个储蓄卡/电子钱包</span>
+<span class="">• 流动性充足</span>
+</div>
+</div>
+<!-- Card 3: 待还负债敞口 (CRITICAL WARNING STATE) -->
+<div class="bg-finance-expense-bg rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-finance-expense">
+<span class="font-label-ui text-label-ui tracking-wider uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+<span class="">待还负债敞口 (Liabilities)</span>
+</span>
+<div class="w-7 h-7 rounded-lg bg-finance-expense/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-finance-expense text-[16px]">credit_card</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-label-numeric-lg text-[26px] leading-tight text-finance-expense">-¥4,820.00</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="px-space-xs py-0.5 rounded bg-finance-expense text-on-secondary font-label-ui text-[11px]">
+          1 张信用卡已透支待还
+        </span>
+<span class="text-finance-negative-balance font-label-numeric-sm text-[11px]">临近还款 03/25</span>
+</div>
+</div>
+<!-- Card 4: 活跃账户数 -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-ui text-label-ui tracking-wider uppercase">活跃账户状态 (Status)</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">toggle_on</span>
+</div>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-xs">
+<span class="font-label-numeric-lg text-[26px] leading-tight text-on-surface">5</span>
+<span class="font-body-sm text-body-sm text-outline">/ 6 席位</span>
+</div>
+<div class="flex items-center gap-space-xs font-body-sm text-body-sm text-outline">
+<span class="inline-block w-2 h-2 rounded-full bg-finance-income"></span>
+<span class="">5 正常运行</span>
+<span class="inline-block w-2 h-2 rounded-full bg-outline ml-2"></span>
+<span class="">1 已归档停用</span>
+</div>
+</div>
+</div>
+<!-- Asset Allocation & Quick Visual Sparkline Bar -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm mb-space-xl">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface">资本仓位结构</span>
+<span class="font-body-sm text-body-sm text-outline">各结算介质在流动池中的权重比重</span>
+</div>
+<div class="flex items-center gap-space-md font-body-sm text-body-sm">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span> 银行储蓄 (46.3%)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-secondary-container"></span> 电子钱包 (52.2%)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-on-surface-variant"></span> 现金 (1.5%)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-finance-expense"></span> 负债透支 (-3.3%)</span>
+</div>
+</div>
+<!-- Proportional Visualization Strip -->
+<div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden flex">
+<div class="h-full bg-secondary" style="width: 46.3%"></div>
+<div class="h-full bg-secondary-container" style="width: 52.2%"></div>
+<div class="h-full bg-on-surface-variant" style="width: 1.5%"></div>
+<div class="h-full bg-finance-expense" style="width: 3.3%"></div>
+</div>
+</div>
+<!-- Account Matrix Filter Tabs & Actions -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-md">
+<!-- Filter Tabs -->
+<div class="flex items-center gap-1 bg-surface-subtle p-1 rounded-xl overflow-x-auto">
+<button class="filter-tab px-space-sm py-1.5 rounded-lg font-label-ui text-label-ui bg-surface-card text-on-surface shadow-sm transition-all" id="tab-all" onclick="filterAccounts('all')">
+        全部账户 (6)
+      </button>
+<button class="filter-tab px-space-sm py-1.5 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" id="tab-bank" onclick="filterAccounts('bank')">
+        储蓄卡/银行卡 (2)
+      </button>
+<button class="filter-tab px-space-sm py-1.5 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" id="tab-wallet" onclick="filterAccounts('wallet')">
+        电子钱包 (2)
+      </button>
+<button class="filter-tab px-space-sm py-1.5 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" id="tab-credit" onclick="filterAccounts('credit')">
+        信用卡/借贷 (1)
+      </button>
+<button class="filter-tab px-space-sm py-1.5 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" id="tab-cash" onclick="filterAccounts('cash')">
+        现金账户 (1)
+      </button>
+<button class="filter-tab px-space-sm py-1.5 rounded-lg font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface transition-all" id="tab-archived" onclick="filterAccounts('archived')">
+        已停用 (1)
+      </button>
+</div>
+<!-- Right utility icons & search -->
+<div class="flex items-center gap-space-xs">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-outline text-[18px]">search</span>
+<input class="h-9 pl-8 pr-3 text-body-sm font-body-md rounded-xl bg-surface-card text-on-surface placeholder:text-outline outline-none shadow-sm focus:bg-surface-subtle transition-all w-52" placeholder="过滤账户别名或卡号..." type="text">
+</div>
+<button class="h-9 px-space-sm bg-surface-card hover:bg-surface-subtle text-on-surface-variant rounded-xl font-label-ui text-label-ui shadow-sm flex items-center gap-1" title="批量操作">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span class="hidden sm:inline">偏好排布</span>
+</button>
+</div>
+</div>
+<!-- Account Matrix Table -->
+<div class="bg-surface-card rounded-xl shadow-sm overflow-hidden mb-space-2xl">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-subtle text-on-surface-variant font-label-ui text-label-ui uppercase tracking-wider h-10">
+<th class="py-2.5 px-space-md font-semibold">账户名称与特征识别</th>
+<th class="py-2.5 px-space-sm font-semibold">账户类型</th>
+<th class="py-2.5 px-space-md text-right font-semibold">初始本金</th>
+<th class="py-2.5 px-space-md text-right font-semibold">实时核算余额</th>
+<th class="py-2.5 px-space-sm text-center font-semibold">记账流水</th>
+<th class="py-2.5 px-space-sm font-semibold">启用状态</th>
+<th class="py-2.5 px-space-md font-semibold">财务备注与还款约定</th>
+<th class="py-2.5 px-space-md text-right font-semibold">操作矩阵</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md" id="account-table-body">
+<!-- Row 1: 招商银行储蓄卡 -->
+<tr class="account-row hover:bg-surface-subtle/50 transition-colors h-14 bg-surface-card" data-type="bank">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-finance-expense-bg flex items-center justify-center text-finance-expense flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">credit_card</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg text-on-surface font-semibold">招商银行储蓄卡</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline tracking-wider">•••• 8820</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-secondary font-label-ui text-label-ui">
+                储蓄卡
+              </span>
+</td>
+<td class="py-3 px-space-md text-right font-label-numeric-md text-on-surface-variant">
+              ¥10,000.00
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-lg text-label-numeric-lg text-on-surface font-semibold">+¥68,240.00</span>
+<span class="font-label-numeric-sm text-[11px] text-finance-income">已对账校验 (今日 09:30)</span>
+</div>
+</td>
+<td class="py-3 px-space-sm text-center font-label-numeric-md text-on-surface-variant">
+              156 笔
+            </td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-finance-income"></span>
+                正常启用
+              </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate">
+              工资代发主卡 / 专项理财转账储蓄
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-on-surface rounded-lg transition-colors" onclick="editAccount('招商银行储蓄卡')" title="编辑账户">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-secondary rounded-lg transition-colors" onclick="singleRecalc('招商银行储蓄卡')" title="余额重算">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-finance-warning rounded-lg transition-colors" onclick="toggleAccountState(this)" title="停用账户">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</button>
+<button class="p-1.5 hover:bg-finance-expense-bg text-outline hover:text-finance-expense rounded-lg transition-colors" onclick="preventDeleteAlert(156)" title="删除账户">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: 微信零钱 -->
+<tr class="account-row hover:bg-surface-subtle/50 transition-colors h-14 bg-surface-card" data-type="wallet">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-finance-income-bg flex items-center justify-center text-finance-income flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg text-on-surface font-semibold">微信零钱</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">WeChat Wallet</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-secondary font-label-ui text-label-ui">
+                电子钱包
+              </span>
+</td>
+<td class="py-3 px-space-md text-right font-label-numeric-md text-on-surface-variant">
+              ¥500.00
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-lg text-label-numeric-lg text-on-surface font-semibold">+¥3,240.00</span>
+<span class="font-label-numeric-sm text-[11px] text-outline">小额高频流动</span>
+</div>
+</td>
+<td class="py-3 px-space-sm text-center font-label-numeric-md text-on-surface-variant">
+              284 笔
+            </td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-finance-income"></span>
+                正常启用
+              </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate">
+              社交红包收发、线下便利摊贩买单
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-on-surface rounded-lg transition-colors" onclick="editAccount('微信零钱')" title="编辑账户">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-secondary rounded-lg transition-colors" onclick="singleRecalc('微信零钱')" title="余额重算">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-finance-warning rounded-lg transition-colors" onclick="toggleAccountState(this)" title="停用账户">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</button>
+<button class="p-1.5 hover:bg-finance-expense-bg text-outline hover:text-finance-expense rounded-lg transition-colors" onclick="preventDeleteAlert(284)" title="删除账户">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: 支付宝余额宝 -->
+<tr class="account-row hover:bg-surface-subtle/50 transition-colors h-14 bg-surface-card" data-type="wallet">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg text-on-surface font-semibold">支付宝余额宝</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">Alipay Monies</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-secondary font-label-ui text-label-ui">
+                电子钱包
+              </span>
+</td>
+<td class="py-3 px-space-md text-right font-label-numeric-md text-on-surface-variant">
+              ¥25,000.00
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-lg text-label-numeric-lg text-on-surface font-semibold">+¥73,690.00</span>
+<span class="font-label-numeric-sm text-[11px] text-finance-income">货币基金浮动计息</span>
+</div>
+</td>
+<td class="py-3 px-space-sm text-center font-label-numeric-md text-on-surface-variant">
+              192 笔
+            </td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-finance-income"></span>
+                正常启用
+              </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate">
+              电商购物扣费及灵活货币基金理财储备
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-on-surface rounded-lg transition-colors" onclick="editAccount('支付宝余额宝')" title="编辑账户">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-secondary rounded-lg transition-colors" onclick="singleRecalc('支付宝余额宝')" title="余额重算">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-finance-warning rounded-lg transition-colors" onclick="toggleAccountState(this)" title="停用账户">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</button>
+<button class="p-1.5 hover:bg-finance-expense-bg text-outline hover:text-finance-expense rounded-lg transition-colors" onclick="preventDeleteAlert(192)" title="删除账户">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: 广发白金信用卡 (CRITICAL NEGATIVE BALANCE ALERT ROW) -->
+<tr class="account-row bg-finance-expense-bg/40 hover:bg-finance-expense-bg/70 transition-colors h-16 border-l-4 border-finance-expense" data-type="credit"><td class="py-3.5 px-space-md"><div class="flex items-center gap-space-sm"><div class="w-10 h-10 rounded-xl bg-finance-expense/10 text-finance-expense flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-[22px]">credit_card</span></div><div class="flex flex-col gap-0.5"><div class="flex items-center gap-2"><span class="font-headline-sm text-body-lg text-on-surface font-semibold">广发白金信用卡</span><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-expense/10 text-finance-expense font-label-ui text-[11px] font-semibold"><span class="material-symbols-outlined text-[13px]">error</span>待还款 / 负余额</span></div><div class="flex items-center gap-2 text-outline font-label-numeric-sm text-[12px]"><span class="">•••• 4019</span><span class="">·</span><span class="">授信额度 ¥50,000.00</span></div></div></div></td><td class="py-3.5 px-space-sm"><span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-secondary font-label-ui text-label-ui">信用卡/借贷</span></td><td class="py-3.5 px-space-md text-right font-label-numeric-md text-on-surface-variant">¥0.00</td><td class="py-3.5 px-space-md text-right"><div class="flex flex-col items-end gap-1"><div class="flex items-baseline gap-1.5"><span class="font-label-numeric-lg text-label-numeric-lg text-finance-expense font-bold">-¥4,820.00</span></div><div class="flex items-center gap-1.5 font-label-numeric-sm text-[11px] text-finance-expense"><span class="material-symbols-outlined text-[13px]">event_busy</span><span class="">还款日 03/25 (剩余 3 天)</span></div><div class="w-36 mt-0.5"><div class="flex items-center justify-between text-[10px] text-outline mb-0.5 font-label-numeric-sm"><span class="">额度已用 9.6%</span><span class="">¥4,820 / 50k</span></div><div class="w-full h-1.5 rounded-full bg-border-subtle overflow-hidden flex"><div class="h-full bg-finance-expense rounded-full" style="width: 9.6%"></div></div></div></div></td><td class="py-3.5 px-space-sm text-center font-label-numeric-md text-finance-negative-balance font-semibold">43 笔</td><td class="py-3.5 px-space-sm"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-warning-bg text-finance-warning font-label-ui text-[11px]"><span class="w-1.5 h-1.5 rounded-full bg-finance-warning"></span>还款缓冲期</span></td><td class="py-3.5 px-space-md text-on-surface-variant text-[13px] leading-snug"><div class="flex flex-col"><span class="text-on-surface font-medium">账单日每月 5 号</span><span class="text-outline text-body-sm">自动关联招商储蓄卡扣缴最低还款</span></div></td><td class="py-3.5 px-space-md text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 hover:bg-surface-card text-on-surface-variant hover:text-on-surface rounded-lg transition-colors" onclick="editAccount('广发白金信用卡')" title="编辑还款日"><span class="material-symbols-outlined text-[18px]">edit</span></button><button class="p-1.5 hover:bg-surface-card text-on-surface-variant hover:text-secondary rounded-lg transition-colors" onclick="singleRecalc('广发白金信用卡')" title="校验信用卡账单"><span class="material-symbols-outlined text-[18px]">sync</span></button><button class="p-1.5 hover:bg-surface-card text-outline rounded-lg transition-colors" onclick="alert('提示：广发白金卡存在透支待还金额 (-¥4,820.00)，需先还清应还款项方可停用。')" title="不可直接停用"><span class="material-symbols-outlined text-[18px]">block</span></button></div></td></tr>
+<!-- Row 5: 现金口袋 -->
+<tr class="account-row hover:bg-surface-subtle/50 transition-colors h-14 bg-surface-card" data-type="cash">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg text-on-surface font-semibold">现金口袋</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">Physical Cash</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-secondary font-label-ui text-label-ui">
+                现金
+              </span>
+</td>
+<td class="py-3 px-space-md text-right font-label-numeric-md text-on-surface-variant">
+              ¥2,000.00
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-lg text-label-numeric-lg text-on-surface font-semibold">+¥2,230.00</span>
+<span class="font-label-numeric-sm text-[11px] text-outline">实体钱夹盘点</span>
+</div>
+</td>
+<td class="py-3 px-space-sm text-center font-label-numeric-md text-on-surface-variant">
+              18 笔
+            </td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-finance-income-bg text-finance-income font-label-ui text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-finance-income"></span>
+                正常启用
+              </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate">
+              应急现钞与硬币备用金
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-on-surface rounded-lg transition-colors" onclick="editAccount('现金口袋')" title="编辑账户">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-secondary rounded-lg transition-colors" onclick="singleRecalc('现金口袋')" title="余额重算">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-on-surface-variant hover:text-finance-warning rounded-lg transition-colors" onclick="toggleAccountState(this)" title="停用账户">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</button>
+<button class="p-1.5 hover:bg-finance-expense-bg text-outline hover:text-finance-expense rounded-lg transition-colors" onclick="preventDeleteAlert(18)" title="删除账户">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: 校园一卡通 (ARCHIVED / 已停用) -->
+<tr class="account-row opacity-60 hover:opacity-90 hover:bg-surface-subtle/50 transition-all h-14 bg-surface-card" data-type="archived">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-subtle flex items-center justify-center text-outline flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg text-outline line-through font-semibold">校园一卡通 (老校区)</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline">已归档历史卡片</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-subtle text-outline font-label-ui text-label-ui">
+                预付费卡
+              </span>
+</td>
+<td class="py-3 px-space-md text-right font-label-numeric-md text-outline">
+              ¥100.00
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-label-numeric-lg text-label-numeric-lg text-outline">¥0.00</span>
+<span class="font-label-numeric-sm text-[11px] text-outline">已于毕业季退卡结清</span>
+</div>
+</td>
+<td class="py-3 px-space-sm text-center font-label-numeric-md text-outline">
+              49 笔
+            </td>
+<td class="py-3 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-subtle text-outline font-label-ui text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                已停用归档
+              </span>
+</td>
+<td class="py-3 px-space-md text-outline max-w-xs truncate">
+              历史就餐与图书借阅卡，保留流水备查
+            </td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 hover:bg-surface-subtle text-outline hover:text-on-surface rounded-lg transition-colors" onclick="editAccount('校园一卡通')" title="查看配置">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:bg-surface-subtle text-outline hover:text-secondary rounded-lg transition-colors" onclick="toggleAccountState(this, true)" title="重新激活启用">
+<span class="material-symbols-outlined text-[18px]">restore</span>
+</button>
+<button class="p-1.5 hover:bg-finance-expense-bg text-outline hover:text-finance-expense rounded-lg transition-colors" onclick="preventDeleteAlert(49)" title="禁止彻底删除">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Bottom Insight & Audit Footer -->
+<div class="px-space-md py-space-sm bg-surface-subtle/50 flex flex-col sm:flex-row items-center justify-between text-outline font-body-sm text-body-sm gap-2">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span class="">所有账户余额均遵循双向记账恒等法则：`期末余额 = 初始本金 + ∑收入 - ∑支出 + 净转账`</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="">统计共计 742 笔流水入账</span>
+<button class="text-secondary hover:underline font-label-ui text-label-ui" onclick="showToast()">一键触发全盘对账</button>
+</div>
+</div>
+</div>
+<!-- New Account / Edit Modal (Hidden by default, triggered via toggleModal) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm hidden" id="account-modal">
+<div class="bg-surface-card rounded-xl shadow-xl w-full max-w-lg mx-space-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Header -->
+<div class="px-space-lg py-space-md bg-surface-card flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface" id="modal-title">创建新资金账户</span>
+<span class="font-body-sm text-body-sm text-outline">设置核算凭证、币种属性与期初基准资金</span>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-subtle transition-colors" onclick="toggleModal(false)">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<form class="p-space-lg space-y-space-md" id="new-account-form" onsubmit="handleAccountSubmit(event)">
+<!-- Account Type Selection (Pills) -->
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1.5 uppercase">账户类型 (Account Classification)</label>
+<div class="grid grid-cols-4 gap-space-xs">
+<label class="cursor-pointer">
+<input checked="" class="peer sr-only" name="acc_type" onchange="handleTypeChange(this.value)" type="radio" value="savings">
+<div class="flex flex-col items-center justify-center p-2 rounded-xl bg-surface-subtle peer-checked:bg-secondary peer-checked:text-on-secondary text-on-surface-variant transition-all text-center">
+<span class="material-symbols-outlined text-[20px] mb-0.5">credit_card</span>
+<span class="font-label-ui text-[11px]">储蓄卡</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="acc_type" onchange="handleTypeChange(this.value)" type="radio" value="credit">
+<div class="flex flex-col items-center justify-center p-2 rounded-xl bg-surface-subtle peer-checked:bg-secondary peer-checked:text-on-secondary text-on-surface-variant transition-all text-center">
+<span class="material-symbols-outlined text-[20px] mb-0.5">credit_score</span>
+<span class="font-label-ui text-[11px]">信用卡</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="acc_type" onchange="handleTypeChange(this.value)" type="radio" value="wallet">
+<div class="flex flex-col items-center justify-center p-2 rounded-xl bg-surface-subtle peer-checked:bg-secondary peer-checked:text-on-secondary text-on-surface-variant transition-all text-center">
+<span class="material-symbols-outlined text-[20px] mb-0.5">wallet</span>
+<span class="font-label-ui text-[11px]">电子钱包</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="acc_type" onchange="handleTypeChange(this.value)" type="radio" value="cash">
+<div class="flex flex-col items-center justify-center p-2 rounded-xl bg-surface-subtle peer-checked:bg-secondary peer-checked:text-on-secondary text-on-surface-variant transition-all text-center">
+<span class="material-symbols-outlined text-[20px] mb-0.5">payments</span>
+<span class="font-label-ui text-[11px]">现金</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Name & Masked digits -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+<div class="sm:col-span-2">
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">账户名称 (Account Name)</label>
+<input class="w-full h-10 px-3 bg-surface-subtle rounded-xl font-body-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline" id="modal-acc-name" placeholder="例: 建设银行工资卡 / 支付宝" required="" type="text">
+</div>
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">卡号后4位 (可选)</label>
+<input class="w-full h-10 px-3 bg-surface-subtle rounded-xl font-label-numeric-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline" id="modal-acc-digits" maxlength="4" placeholder="9812" type="text">
+</div>
+</div>
+<!-- Balance row & Special Credit limits -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">期初金额 (Initial Balance)</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 text-outline font-label-numeric-md">¥</span>
+<input class="w-full h-10 pl-8 pr-3 bg-surface-subtle rounded-xl font-label-numeric-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline" id="modal-acc-init" placeholder="0.00" required="" step="0.01" type="number">
+</div>
+</div>
+<div class="hidden" id="credit-limit-container">
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">授信额度 (Credit Limit)</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 text-outline font-label-numeric-md">¥</span>
+<input class="w-full h-10 pl-8 pr-3 bg-surface-subtle rounded-xl font-label-numeric-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline" id="modal-acc-limit" placeholder="20000" step="1000" type="number">
+</div>
+</div>
+</div>
+<!-- Billing date (for credit card) -->
+<div class="hidden grid grid-cols-2 gap-space-sm" id="billing-date-container">
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">每月账单日</label>
+<input class="w-full h-10 px-3 bg-surface-subtle rounded-xl font-label-numeric-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline" max="31" min="1" placeholder="5" type="number">
+</div>
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">每月还款日</label>
+<input class="w-full h-10 px-3 bg-surface-subtle rounded-xl font-label-numeric-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline" max="31" min="1" placeholder="25" type="number">
+</div>
+</div>
+<!-- Remarks -->
+<div>
+<label class="block font-label-ui text-label-ui text-on-surface mb-1">财务用途与备注说明</label>
+<textarea class="w-full p-3 bg-surface-subtle rounded-xl font-body-md text-on-surface outline-none focus:bg-surface-card transition-all placeholder:text-outline resize-none" id="modal-acc-desc" placeholder="备注用途、绑定扣款策略或归档记录..." rows="2"></textarea>
+</div>
+<!-- Modal Footer Actions -->
+<div class="pt-space-sm flex items-center justify-end gap-space-sm">
+<button class="px-space-md py-2 bg-surface-subtle hover:bg-surface-container text-on-surface-variant rounded-xl font-label-ui text-label-ui transition-colors" onclick="toggleModal(false)" type="button">
+            取消
+          </button>
+<button class="px-space-lg py-2 bg-secondary hover:bg-secondary-container text-on-secondary rounded-xl font-label-ui text-label-ui shadow-sm transition-all" type="submit">
+            保存并初始化账户
+          </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Micro-interaction Vanilla JS -->
+<script>
+    // Tab Filter Logic
+    function filterAccounts(type) {
+      const tabs = document.querySelectorAll('.filter-tab');
+      tabs.forEach(tab => {
+        tab.classList.remove('bg-surface-card', 'text-on-surface', 'shadow-sm');
+        tab.classList.add('text-on-surface-variant');
+      });
+
+      const activeTab = document.getElementById('tab-' + type);
+      if (activeTab) {
+        activeTab.classList.add('bg-surface-card', 'text-on-surface', 'shadow-sm');
+        activeTab.classList.remove('text-on-surface-variant');
+      }
+
+      const rows = document.querySelectorAll('.account-row');
+      rows.forEach(row => {
+        const rowType = row.getAttribute('data-type');
+        if (type === 'all' || rowType === type) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // Modal Display Trigger
+    function toggleModal(show) {
+      const modal = document.getElementById('account-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    // Dynamic Form Elements for Credit Cards
+    function handleTypeChange(val) {
+      const limitBox = document.getElementById('credit-limit-container');
+      const billingBox = document.getElementById('billing-date-container');
+      if (val === 'credit') {
+        limitBox.classList.remove('hidden');
+        billingBox.classList.remove('hidden');
+      } else {
+        limitBox.classList.add('hidden');
+        billingBox.classList.add('hidden');
+      }
+    }
+
+    // Feedback Toast Controls
+    function showToast() {
+      const toast = document.getElementById('recalculate-toast');
+      toast.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function dismissToast() {
+      const toast = document.getElementById('recalculate-toast');
+      toast.classList.add('hidden');
+    }
+
+    function executeRecalculate() {
+      const toast = document.getElementById('recalculate-toast');
+      toast.innerHTML = `
+        <div class="flex items-center gap-space-sm py-1">
+          <span class="material-symbols-outlined text-finance-income text-[20px]">check_circle</span>
+          <span class="font-body-md text-on-surface">全盘 6 个账户数据重算校验完成，期末净资产一致性 100%。</span>
+        </div>
+      `;
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    function singleRecalc(name) {
+      alert(`已向清算引擎提交【${name}】的增量校验请求，期末结余已校准。`);
+    }
+
+    function editAccount(name) {
+      document.getElementById('modal-title').innerText = `编辑账户: ${name}`;
+      document.getElementById('modal-acc-name').value = name;
+      toggleModal(true);
+    }
+
+    // Action Safeguards: 流水存在时阻断删除
+    function preventDeleteAlert(count) {
+      alert(`【无法执行删除操作】\n当前账户名下已关联 ${count} 笔记账流水凭证。为了确保财务报表一致性与税务审计回溯，不允许物理删除已含流水的核心账户。\n\n建议操作：您可以在操作栏选择将其【停用】，停用后将隐藏于日常选择器中，但保留统计历史。`);
+    }
+
+    function toggleAccountState(btn, reactivate = false) {
+      if (reactivate) {
+        alert('已重新启用该归档账户，现在可以在交易录入页正常选择。');
+      } else {
+        if (confirm('确认停用此账户吗？停用后该账户将处于只读保护状态，无法产生新的出入账。')) {
+          alert('账户已停用并移入归档分类。');
+        }
+      }
+    }
+
+    function handleAccountSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('modal-acc-name').value;
+      alert(`账户【${name}】创建并初始化成功！`);
+      toggleModal(false);
+    }
+  </script>
+</div></main></div>
+
+</body></html>
