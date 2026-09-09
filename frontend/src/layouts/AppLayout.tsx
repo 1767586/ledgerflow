@@ -1,4 +1,5 @@
-import { Layout, Menu, Button, Space, Typography } from 'antd';
+import { useState } from 'react';
+import { Layout, Menu, Button, Space, Typography, Dropdown, Avatar } from 'antd';
 import {
   DashboardOutlined,
   AccountBookOutlined,
@@ -7,8 +8,15 @@ import {
   BarChartOutlined,
   SettingOutlined,
   PlusOutlined,
+  UserOutlined,
+  LogoutOutlined,
 } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { App as AntApp } from 'antd';
+import { authApi } from '../api/auth';
+import { getBusinessMessage } from '../api/client';
+import { useAuthStore } from '../stores/auth.store';
+import { useMe } from '../hooks/useMe';
 
 const { Header, Sider, Content } = Layout;
 
@@ -47,21 +55,37 @@ const navItems = [
 ];
 
 /**
- * 应用主布局（阶段 1 占位）。
+ * 应用主布局。
  *
- * 视觉细节（导航展开 / 折叠、汉堡按钮、移动端 Drawer 等）
- * 在阶段 4 接入 design/DESIGN_NOTES.md §三 的最终布局。
- *
- * 阶段 1 仅保证：
- *   - 顶部栏 + 左侧导航 + 主区域三层结构；
- *   - 路由正确嵌套；
- *   - "记一笔"按钮可点击跳 /transactions/new。
+ * 阶段 2 新增：
+ *   - 右上角用户菜单：显示当前用户、点击"退出登录"调用 /auth/logout；
+ *   - 顶部右侧"记一笔"按钮跳转 /transactions/new；
+ *   - 用户菜单的 Dropdown 触发逻辑在主组件内。
  */
 export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const clearAuth = useAuthStore((s) => s.clear);
+  const { message } = AntApp.useApp();
+  const { data: me } = useMe();
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const selectedKey =
     navItems.find((item) => item.key !== '/' && location.pathname.startsWith(item.key))?.key ?? '/';
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await authApi.logout();
+      clearAuth();
+      message.success('已退出登录');
+      navigate('/login', { replace: true });
+    } catch (err) {
+      message.error(getBusinessMessage(err, '退出失败'));
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <Layout className="app-shell" style={{ minHeight: '100vh' }}>
@@ -71,7 +95,7 @@ export function AppLayout() {
             LedgerFlow
           </Typography.Title>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            个人记账系统 · 阶段 1 占位
+            个人记账系统
           </Typography.Text>
         </Space>
         <Space size="middle">
@@ -82,6 +106,31 @@ export function AppLayout() {
           >
             记一笔
           </Button>
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: 'username',
+                  label: me?.username ? `当前用户：${me.username}` : '当前用户',
+                  disabled: true,
+                },
+                { type: 'divider' },
+                {
+                  key: 'logout',
+                  icon: <LogoutOutlined />,
+                  label: '退出登录',
+                  onClick: handleLogout,
+                },
+              ],
+            }}
+            placement="bottomRight"
+          >
+            <Button
+              type="text"
+              icon={<Avatar size={28} icon={<UserOutlined />} />}
+              loading={loggingOut}
+            />
+          </Dropdown>
         </Space>
       </Header>
 

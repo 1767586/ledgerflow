@@ -1,20 +1,22 @@
-import { ConfigProvider, App as AntApp } from 'antd';
+import { ConfigProvider, App as AntApp, Spin } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { AppRouter } from './router';
 import { useThemeStore } from './stores/theme.store';
+import { useSessionBootstrap } from './hooks/useSessionBootstrap';
 
 /**
  * 应用根：装配 AntD ConfigProvider、QueryClient 与路由。
  *
- * 阶段 1 约定：
- *   - 主色 `#0F172A`（最终基线）；
- *   - 仅浅色主题；阶段 4 接入暗色算法；
- *   - 不在此处触发 `/auth/refresh` —— 阶段 2 接入（REQUIREMENTS §6.2 v1.2）。
+ * 阶段 2 流程：
+ *   1. useSessionBootstrap() 在挂载时直接 POST /api/v1/auth/refresh；
+ *      成功 → 写入内存 Access Token → ready；失败 → 清空状态 → ready；
+ *   2. ready 后由路由级 RequireAuth / RedirectIfAuthenticated 决定具体页面。
  */
 export function App() {
   const theme = useThemeStore((s) => s.theme);
+  const sessionStatus = useSessionBootstrap();
 
   const queryClient = useMemo(
     () =>
@@ -34,7 +36,7 @@ export function App() {
     <ConfigProvider
       locale={zhCN}
       theme={{
-        algorithm: theme === 'dark' ? undefined : undefined, // 阶段 4 接入暗色 algorithm
+        algorithm: theme === 'dark' ? undefined : undefined,
         token: {
           colorPrimary: '#0F172A',
           colorLink: '#2563EB',
@@ -55,7 +57,21 @@ export function App() {
     >
       <AntApp>
         <QueryClientProvider client={queryClient}>
-          <AppRouter />
+          {sessionStatus === 'loading' ? (
+            <div
+              style={{
+                minHeight: '100vh',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'var(--color-surface-canvas)',
+              }}
+            >
+              <Spin size="large" tip="正在恢复会话…" />
+            </div>
+          ) : (
+            <AppRouter />
+          )}
         </QueryClientProvider>
       </AntApp>
     </ConfigProvider>

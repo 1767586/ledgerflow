@@ -10,31 +10,40 @@ import { ReportsPage } from './pages/Reports';
 import { SettingsPage } from './pages/Settings';
 import { BudgetsPage } from './pages/Budgets';
 import { ImportExportPage } from './pages/ImportExport';
+import { RedirectIfAuthenticated, RequireAuth } from './components/RequireAuth';
 
 /**
- * 路由表（与 design/DESIGN_NOTES.md §五路由结构一致）：
- *   /login                       → P01
+ * 路由表：
+ *   /login                       → P01（已登录则跳 /）
  *   /                            → P02 仪表盘
  *   /transactions                → P03 列表
  *   /transactions/new            → P04 新增
  *   /transactions/:id/edit       → P04 编辑
- *   /categories                  → P05
- *   /accounts                    → P06
- *   /tags                        → P07
- *   /reports                     → P08
- *   /settings                    → P09
- *   /budgets                     → P10（第二阶段占位）
- *   /import-export               → P11（第二阶段占位）
+ *   /categories /accounts /tags /reports /settings
+ *   /budgets /import-export      → 第二阶段占位
  *
- * 阶段 1 不挂任何守卫（auth guard 在阶段 2 实现）。
+ * 阶段 2：所有受保护路由使用 <RequireAuth> 包裹；登录页使用 <RedirectIfAuthenticated>。
  */
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/login"
+          element={
+            <RedirectIfAuthenticated>
+              <LoginPage />
+            </RedirectIfAuthenticated>
+          }
+        />
 
-        <Route element={<AppLayout />}>
+        <Route
+          element={
+            <RequireAuth>
+              <AppLayout />
+            </RequireAuth>
+          }
+        >
           <Route path="/" element={<DashboardPage />} />
           <Route path="/transactions" element={<TransactionsListPage />} />
           <Route path="/transactions/new" element={<TransactionEditorPage mode="new" />} />
