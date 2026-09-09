@@ -46,7 +46,6 @@ export class AuthController {
     return this.auth.refresh(req, res);
   }
 
-  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth(REFRESH_COOKIE_NAME)
