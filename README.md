@@ -4,6 +4,26 @@
 
 前后端分离，单仓库管理：后端 NestJS + Prisma + MySQL，前端 React + Vite + Ant Design + ECharts。
 
+## 界面预览
+
+> 以下截图使用演示数据，仅用于展示界面，不包含真实账目。
+
+### 登录
+
+![LedgerFlow 登录页](docs/screenshots/login.png)
+
+### 仪表盘
+
+![LedgerFlow 仪表盘](docs/screenshots/dashboard.png)
+
+### 账目明细
+
+![LedgerFlow 账目明细](docs/screenshots/transactions.png)
+
+### 统计报表
+
+![LedgerFlow 统计报表](docs/screenshots/reports.png)
+
 ---
 
 ## 功能
