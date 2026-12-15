@@ -28,7 +28,7 @@
 
 ## 功能
 
-- **认证与安全**：JWT 双 Token（Access 1h 放内存，Refresh 7d 走 httpOnly Cookie）、bcrypt 哈希、登录失败锁定；首次启动自动初始化管理员并写入默认分类。
+- **认证与安全**：JWT 双 Token（Access 1h 放内存，Refresh 7d 走 httpOnly Cookie）、bcrypt 哈希；首次打开自行设置管理员账号密码并自动登录，同时写入默认分类。
 - **账户管理**：现金 / 银行卡 / 信用卡 / 支付宝 / 微信 / 其他等账户类型，支持余额重算（单个 / 全部）。
 - **收支分类**：两级分类树，预置常用分类，支持增删改。
 - **标签**：自定义标签，账目可多选打标。
@@ -103,8 +103,6 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 DATABASE_URL=mysql://root:<你的密码>@localhost:3306/jizhang
 JWT_ACCESS_SECRET=<随机长字符串>
 JWT_REFRESH_SECRET=<另一段随机长字符串>
-ADMIN_USERNAME=<管理员账号>
-ADMIN_PASSWORD=<管理员密码>
 CORS_ORIGIN=http://localhost:5173
 ```
 
@@ -114,7 +112,7 @@ npx prisma migrate deploy   # 建表
 npm run start:dev           # 开发模式热重载，默认 http://localhost:3000
 ```
 
-首次启动会自动创建管理员账号并写入默认分类（也可以手动执行 `npm run init:admin`、`npm run seed:categories`）。
+后端启动后不会自动创建账号。首次打开前端会进入「设置你的账本账号」页面，自行填写管理员用户名和密码；创建成功会自动登录，并同时写入 16 个默认分类。已有账号时不会再显示这个页面。忘记密码可以在 `backend/` 执行 `npm run init:admin` 交互式重置（也可以手动执行 `npm run seed:categories` 重放分类）。
 
 ### 2. 启动前端
 
@@ -127,7 +125,7 @@ npm run dev                 # http://localhost:5173
 
 开发期前端把 `/api` 代理到 `VITE_API_PROXY_TARGET`（默认 `http://localhost:3000`），所以浏览器访问同源，Cookie 不受跨域影响。
 
-打开 <http://localhost:5173>，用 `.env` 里的管理员账号登录即可。
+打开 <http://localhost:5173>。首次使用按页面提示设置自己的用户名和密码，之后就用这套账号登录。
 
 ### 访问地址
 
@@ -149,7 +147,6 @@ npm run dev                 # http://localhost:5173
 | `JWT_ACCESS_TTL` | Access Token 有效期 | `1h` |
 | `JWT_REFRESH_SECRET` | Refresh Token 签名密钥 | 必填 |
 | `JWT_REFRESH_TTL` | Refresh Token 有效期 | `7d` |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 首次启动创建的管理员账号 | 必填 |
 | `CORS_ORIGIN` | 允许的前端来源，逗号分隔，禁止 `*` | `http://localhost:5173` |
 | `VITE_API_BASE_URL` | 前端请求基地址 | `/api/v1`（走 Vite 代理） |
 | `VITE_API_PROXY_TARGET` | 开发期代理目标 | `http://localhost:3000` |
@@ -167,7 +164,7 @@ npm run dev                 # http://localhost:5173
 | `npm run typecheck` / `npm run lint` | 类型检查 / ESLint |
 | `npm run prisma:migrate` | 开发环境迁移 |
 | `npm run prisma:studio` | Prisma Studio 查看数据 |
-| `npm run init:admin` | 按环境变量初始化管理员 |
+| `npm run init:admin` | 交互式创建管理员或重置密码（忘记密码时使用） |
 | `npm run seed:categories` | 写入默认分类（幂等） |
 
 **前端**（`frontend/`）
@@ -182,7 +179,7 @@ npm run dev                 # http://localhost:5173
 ## 接口约定
 
 - 全局前缀 `/api/v1`（`/health` 除外），统一响应信封 `{ code, message, data }`。
-- 认证接口：`POST /auth/login`、`POST /auth/refresh`、`POST /auth/logout`、`GET /auth/me`、`POST /auth/password`。
+- 认证接口：`GET /auth/setup-status`、`POST /auth/setup`、`POST /auth/login`、`POST /auth/refresh`、`POST /auth/logout`、`GET /auth/me`、`POST /auth/password`。
 - 业务资源：`/accounts`、`/categories`、`/tags`、`/transactions`、`/budgets`、`/reports`。
 - 账目导入导出：`GET /transactions/template`、`POST /transactions/import`、`GET /transactions/export`。
 

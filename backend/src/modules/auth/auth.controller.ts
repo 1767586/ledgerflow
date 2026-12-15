@@ -15,6 +15,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { SetupDto } from './dto/setup.dto';
 import { AuthService, REFRESH_COOKIE_NAME } from './auth.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 
@@ -22,6 +23,28 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
+
+  @Public()
+  @Get('setup-status')
+  @ApiOperation({
+    summary: '查询首次设置状态',
+    description: '尚无用户时需要先创建管理员账号；已有用户时返回 initialized=true',
+  })
+  getSetupStatus() {
+    return this.auth.getSetupStatus();
+  }
+
+  @Public()
+  @Post('setup')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: '首次设置管理员账号',
+    description:
+      '仅在没有用户时可用；创建管理员并写入默认分类，成功后直接返回登录态并写入 Refresh Cookie',
+  })
+  setup(@Body() body: SetupDto, @Res({ passthrough: true }) res: Response) {
+    return this.auth.setup(body.username, body.password, res);
+  }
 
   @Public()
   @Post('login')

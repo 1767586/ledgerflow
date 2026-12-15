@@ -19,6 +19,7 @@ interface LoginFormValues {
  *   - 提交：调用 POST /api/v1/auth/login；
  *   - 成功：写入内存 Access Token，跳转来源页或 "/"；
  *   - 失败：从响应信封中读取 message 显示，**不区分**用户名 / 密码错误。
+ *   - 首次使用尚未初始化时，路由会先引导到 /setup 设置账号。
  */
 export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
@@ -109,9 +110,8 @@ export function LoginPage() {
         </Form>
 
         <details className="login-help">
-          <summary>首次登录？</summary>
-          管理员账号由部署时的 <code>backend/.env</code> 配置。首次启动自动创建，也可运行{' '}
-          <code>npm run init:admin</code> 初始化。
+          <summary>首次使用？</summary>
+          第一次打开会自动进入账号设置页，自己设置用户名和密码。设置好以后就用这套账号登录。
         </details>
       </section>
     </main>

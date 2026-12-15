@@ -343,6 +343,12 @@ a.lf-link {
   font-weight: 650;
   margin: var(--sp-8) 0 var(--sp-6);
 }
+.login-intro {
+  margin: 0 0 var(--sp-6);
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.7;
+}
 .login-box .ant-input-prefix {
   color: var(--icon-muted);
   margin-inline-end: var(--sp-3);

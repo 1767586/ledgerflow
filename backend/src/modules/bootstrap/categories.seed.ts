@@ -7,7 +7,7 @@
  * 同一用户重复执行不会产生重复行；不同用户互不影响（每个管理员都有自己的种子）。
  *
  * 入口：
- *   - admin-bootstrap.service.ts（管理员创建后自动调用）
+ *   - auth.service.ts（首次设置管理员时在事务内调用）
  *   - scripts/seed-categories.ts（独立重放：`npm run seed:categories`）
  *   - scripts/init-admin.ts（CLI 创建管理员后调用）
  */
@@ -51,7 +51,7 @@ export interface SeedSummary {
  * 仅创建根级（parentId = NULL）。
  */
 export async function seedCategoriesForUser(
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'category'>,
   userId: number,
 ): Promise<SeedSummary> {
   let inserted = 0;

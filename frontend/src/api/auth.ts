@@ -1,6 +1,8 @@
 /**
  * 认证相关接口（REQUIREMENTS §8.4.1）。
  *
+ *   GET  /api/v1/auth/setup-status → 查询是否需要首次设置
+ *   POST /api/v1/auth/setup        → 首次设置管理员账号并自动登录
  *   POST /api/v1/auth/login      → 登录（返回 Access Token）
  *   POST /api/v1/auth/refresh    → 刷新（要求 Refresh Cookie）
  *   POST /api/v1/auth/logout     → 退出（撤销 Refresh + 清 Cookie）
@@ -42,7 +44,27 @@ export interface RefreshResponse {
   expiresIn: number;
 }
 
+export interface SetupStatusResponse {
+  initialized: boolean;
+}
+
 export const authApi = {
+  async setupStatus(): Promise<SetupStatusResponse> {
+    const { data } = await apiClient.get<SetupStatusResponse>('/auth/setup-status', {
+      _skipRefresh: true,
+    });
+    return data;
+  },
+
+  async setup(username: string, password: string): Promise<LoginResponse> {
+    const { data } = await apiClient.post<LoginResponse>(
+      '/auth/setup',
+      { username, password },
+      { _skipRefresh: true },
+    );
+    return data;
+  },
+
   async login(username: string, password: string): Promise<LoginResponse> {
     const { data } = await apiClient.post<LoginResponse>('/auth/login', {
       username,

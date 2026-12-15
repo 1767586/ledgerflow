@@ -7,9 +7,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { BusinessCode, BusinessCodeValue } from '../../common/response/api-response.dto';
 import { BusinessException } from '../../common/exceptions/business.exception';
 import { UsersService } from '../users/users.service';
+import { seedCategoriesForUser } from '../bootstrap/categories.seed';
 import { JwtAccessPayload } from './strategies/jwt-access.strategy';
 
 export const REFRESH_COOKIE_NAME = 'refresh_token';
+const SETUP_LOCK_NAME = 'ledgerflow_admin_setup';
 
 export interface LoginResult {
   accessToken: string;
@@ -120,8 +122,69 @@ export class AuthService {
   }
 
   // ============================================================
-  // 登录 / 刷新 / 退出 / 当前用户 / 改密
+  // 首次设置 / 登录 / 刷新 / 退出 / 当前用户 / 改密
   // ============================================================
+
+  async getSetupStatus(): Promise<{ initialized: boolean }> {
+    return { initialized: (await this.users.count()) > 0 };
+  }
+
+  /**
+   * 首次设置管理员账号：只允许在没有用户时创建一次，同时写入预置分类。
+   * GET_LOCK 是连接级的，且不会随事务提交自动释放。外层事务的连接只负责持锁，
+   * 业务写入在内层事务里提交后，才释放锁，避免“锁已放、账号还没提交”的并发窗口。
+   * 密码哈希在锁外完成，锁内只保留计数、插入和分类初始化。
+   */
+  async setup(username: string, plainPassword: string, res: Response): Promise<LoginResult> {
+    const passwordHash = await this.users.hashPassword(plainPassword);
+    let userId: number | undefined;
+
+    await this.prisma.$transaction(
+      async (lockTx) => {
+        const rows = await lockTx.$queryRaw<Array<{ acquired: number | bigint | null }>>`
+          SELECT GET_LOCK(${SETUP_LOCK_NAME}, 10) AS acquired
+        `;
+        if (Number(rows[0]?.acquired ?? 0) !== 1) {
+          throw new BusinessException(
+            BusinessCode.CONFLICT as BusinessCodeValue,
+            '系统正在完成初始设置，请稍后再试',
+            undefined,
+            HttpStatus.CONFLICT,
+          );
+        }
+
+        try {
+          await this.prisma.$transaction(
+            async (tx) => {
+              if ((await tx.user.count()) > 0) {
+                throw new BusinessException(
+                  BusinessCode.CONFLICT as BusinessCodeValue,
+                  '账本已完成初始设置，请直接登录',
+                  undefined,
+                  HttpStatus.CONFLICT,
+                );
+              }
+
+              const user = await tx.user.create({
+                data: { username, passwordHash },
+                select: { id: true },
+              });
+              await seedCategoriesForUser(tx, user.id);
+              userId = user.id;
+            },
+            { maxWait: 5000, timeout: 15000 },
+          );
+        } finally {
+          await lockTx.$queryRaw`SELECT RELEASE_LOCK(${SETUP_LOCK_NAME})`;
+        }
+      },
+      { maxWait: 5000, timeout: 25000 },
+    );
+
+    const result = await this.login(username, plainPassword, res);
+    this.logger.log(`setup ok: userId=${userId} username=${username}`);
+    return result;
+  }
 
   async login(username: string, plainPassword: string, res: Response): Promise<LoginResult> {
     const user = await this.users.findByUsername(username);

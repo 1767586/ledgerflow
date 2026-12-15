@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './layouts/AppLayout';
 import { LoginPage } from './pages/Login';
+import { SetupPage } from './pages/Setup';
 import { RedirectIfAuthenticated, RequireAuth } from './components/RequireAuth';
 
 // Keep the login route light; Vite fetches a business page on first navigation.
@@ -30,16 +31,36 @@ const ImportExportPage = lazy(() =>
   import('./pages/ImportExport').then((m) => ({ default: m.ImportExportPage })),
 );
 
-export function AppRouter() {
+interface AppRouterProps {
+  initialized: boolean;
+  onSetupComplete: () => void;
+}
+
+export function AppRouter({ initialized, onSetupComplete }: AppRouterProps) {
   return (
     <BrowserRouter>
       <Routes>
         <Route
+          path="/setup"
+          element={
+            initialized ? (
+              <Navigate to="/login" replace />
+            ) : (
+              <SetupPage onSetupComplete={onSetupComplete} />
+            )
+          }
+        />
+
+        <Route
           path="/login"
           element={
-            <RedirectIfAuthenticated>
-              <LoginPage />
-            </RedirectIfAuthenticated>
+            initialized ? (
+              <RedirectIfAuthenticated>
+                <LoginPage />
+              </RedirectIfAuthenticated>
+            ) : (
+              <Navigate to="/setup" replace />
+            )
           }
         />
 

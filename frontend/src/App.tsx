@@ -7,6 +7,7 @@ import { useEffect, useMemo } from 'react';
 import { AppRouter } from './router';
 import { useThemeStore } from './stores/theme.store';
 import { useSessionBootstrap } from './hooks/useSessionBootstrap';
+import { useSetupStatus } from './hooks/useSetupStatus';
 
 /**
  * 应用根：装配 AntD ConfigProvider、QueryClient 与路由。
@@ -14,13 +15,16 @@ import { useSessionBootstrap } from './hooks/useSessionBootstrap';
  * 阶段 2 流程：
  *   1. useSessionBootstrap() 在挂载时直接 POST /api/v1/auth/refresh；
  *      成功 → 写入内存 Access Token → ready；失败 → 清空状态 → ready；
- *   2. ready 后由路由级 RequireAuth / RedirectIfAuthenticated 决定具体页面。
+ *   2. useSetupStatus() 同时查询 /auth/setup-status，判断是否先进入首次设置；
+ *   3. 都就绪后由路由级 Setup / RequireAuth / RedirectIfAuthenticated 决定具体页面。
  */
 export function App() {
   const theme = useThemeStore((s) => s.theme);
   const sessionStatus = useSessionBootstrap();
+  const { status: setupStatus, markInitialized } = useSetupStatus();
   const reduceMotion = useReduceMotion();
   useSurface(reduceMotion);
+  const loading = sessionStatus === 'loading' || setupStatus === 'checking';
 
   // 阶段 4：把主题写到 <html data-theme>（index.html 首帧脚本已做初值，这里保持后续切换同步）
   useEffect(() => {
@@ -90,7 +94,7 @@ export function App() {
     <ConfigProvider locale={zhCN} theme={themeConfig}>
       <AntApp>
         <QueryClientProvider client={queryClient}>
-          {sessionStatus === 'loading' ? (
+          {loading ? (
             <div
               style={{
                 minHeight: '100dvh',
@@ -100,10 +104,10 @@ export function App() {
                 backgroundColor: 'var(--color-surface-canvas)',
               }}
             >
-              <Spin size="large" aria-label="正在恢复会话" />
+              <Spin size="large" aria-label="正在加载" />
             </div>
           ) : (
-            <AppRouter />
+            <AppRouter initialized={setupStatus === 'done'} onSetupComplete={markInitialized} />
           )}
         </QueryClientProvider>
       </AntApp>

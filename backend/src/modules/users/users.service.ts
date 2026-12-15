@@ -39,9 +39,14 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { username } });
   }
 
-  /** 创建管理员（阶段 2 自动初始化 + CLI 共用） */
+  /** 生成密码哈希（首次设置与 CLI 创建共用同一套 bcrypt 参数） */
+  async hashPassword(plainPassword: string): Promise<string> {
+    return bcrypt.hash(plainPassword, BCRYPT_COST);
+  }
+
+  /** 创建管理员（CLI 初始化使用） */
   async create(username: string, plainPassword: string): Promise<SafeUser> {
-    const passwordHash = await bcrypt.hash(plainPassword, BCRYPT_COST);
+    const passwordHash = await this.hashPassword(plainPassword);
     const user = await this.prisma.user.create({
       data: { username, passwordHash },
     });
