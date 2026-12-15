@@ -1,29 +1,35 @@
+import { lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './layouts/AppLayout';
 import { LoginPage } from './pages/Login';
-import { DashboardPage } from './pages/Dashboard';
-import { TransactionsListPage, TransactionEditorPage } from './pages/Transactions';
-import { CategoriesPage } from './pages/Categories';
-import { AccountsPage } from './pages/Accounts';
-import { TagsPage } from './pages/Tags';
-import { ReportsPage } from './pages/Reports';
-import { SettingsPage } from './pages/Settings';
-import { BudgetsPage } from './pages/Budgets';
-import { ImportExportPage } from './pages/ImportExport';
 import { RedirectIfAuthenticated, RequireAuth } from './components/RequireAuth';
 
-/**
- * 路由表：
- *   /login                       → P01（已登录则跳 /）
- *   /                            → P02 仪表盘
- *   /transactions                → P03 列表
- *   /transactions/new            → P04 新增
- *   /transactions/:id/edit       → P04 编辑
- *   /categories /accounts /tags /reports /settings
- *   /budgets /import-export      → 第二阶段占位
- *
- * 阶段 2：所有受保护路由使用 <RequireAuth> 包裹；登录页使用 <RedirectIfAuthenticated>。
- */
+// Keep the login route light; Vite fetches a business page on first navigation.
+const DashboardPage = lazy(() =>
+  import('./pages/Dashboard').then((m) => ({ default: m.DashboardPage })),
+);
+const TransactionsListPage = lazy(() =>
+  import('./pages/Transactions').then((m) => ({ default: m.TransactionsListPage })),
+);
+const TransactionEditorPage = lazy(() =>
+  import('./pages/Transactions/editor').then((m) => ({ default: m.TransactionEditorPage })),
+);
+const CategoriesPage = lazy(() =>
+  import('./pages/Categories').then((m) => ({ default: m.CategoriesPage })),
+);
+const AccountsPage = lazy(() =>
+  import('./pages/Accounts').then((m) => ({ default: m.AccountsPage })),
+);
+const TagsPage = lazy(() => import('./pages/Tags').then((m) => ({ default: m.TagsPage })));
+const ReportsPage = lazy(() => import('./pages/Reports').then((m) => ({ default: m.ReportsPage })));
+const SettingsPage = lazy(() =>
+  import('./pages/Settings').then((m) => ({ default: m.SettingsPage })),
+);
+const BudgetsPage = lazy(() => import('./pages/Budgets').then((m) => ({ default: m.BudgetsPage })));
+const ImportExportPage = lazy(() =>
+  import('./pages/ImportExport').then((m) => ({ default: m.ImportExportPage })),
+);
+
 export function AppRouter() {
   return (
     <BrowserRouter>

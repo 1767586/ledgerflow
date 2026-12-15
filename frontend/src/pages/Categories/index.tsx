@@ -1,3 +1,6 @@
+import { CompactRecords, RecordItem } from '../../components/CompactRecords';
+import { LoadError } from '../../components/ResponsiveFields';
+import { useCompactList } from '../../hooks/useNarrow';
 import { useCallback, useMemo, useState } from 'react';
 import {
   App as AntApp,
@@ -60,32 +63,20 @@ function CategoryModal({ state, submitting, onCancel, onSubmit }: CategoryModalP
       ? editing.type
       : null;
 
-  const handleOpenChange = useCallback(
-    (visible: boolean) => {
-      if (visible) {
-        form.setFieldsValue(
-          isEdit
-            ? {
-                name: editing.name,
-                type: editing.type,
-                sortOrder: editing.sortOrder,
-                enabled: editing.enabled,
-              }
-            : {
-                name: undefined,
-                type: fixedType ?? undefined,
-                sortOrder: 0,
-                enabled: true,
-              },
-        );
-      } else {
-        form.resetFields();
-      }
-    },
-    [form, isEdit, editing, fixedType],
-  );
-
   const modalTitle = isEdit ? '编辑分类' : isChild ? `新增子分类（${parent!.name}）` : '新增根分类';
+  const initialValues = isEdit
+    ? {
+        name: editing.name,
+        type: editing.type,
+        sortOrder: editing.sortOrder,
+        enabled: editing.enabled,
+      }
+    : {
+        name: undefined,
+        type: fixedType ?? undefined,
+        sortOrder: 0,
+        enabled: true,
+      };
 
   return (
     <Modal
@@ -96,10 +87,15 @@ function CategoryModal({ state, submitting, onCancel, onSubmit }: CategoryModalP
       confirmLoading={submitting}
       destroyOnClose
       onCancel={onCancel}
-      afterOpenChange={handleOpenChange}
       onOk={() => form.submit()}
     >
-      <Form<CategoryFormValues> form={form} layout="vertical" onFinish={onSubmit} preserve={false}>
+      <Form<CategoryFormValues>
+        initialValues={initialValues}
+        form={form}
+        layout="vertical"
+        onFinish={onSubmit}
+        clearOnDestroy
+      >
         <Form.Item
           name="name"
           label="分类名称"
@@ -132,8 +128,14 @@ function CategoryModal({ state, submitting, onCancel, onSubmit }: CategoryModalP
             该分类含 {editing.children.length} 个子分类，收支类型不可变更。
           </Text>
         )}
-        <Form.Item name="sortOrder" label="排序（同级内从小到大排列）" initialValue={0}>
-          <InputNumber style={{ width: '100%' }} min={0} precision={0} placeholder="0" />
+        <Form.Item name="sortOrder" label="排序（同级内从小到大排列）">
+          <InputNumber
+            inputMode="numeric"
+            style={{ width: '100%' }}
+            min={0}
+            precision={0}
+            placeholder="0"
+          />
         </Form.Item>
       </Form>
     </Modal>
@@ -236,6 +238,72 @@ export function CategoriesPage() {
     [invalidate, message],
   );
 
+  const compact = useCompactList();
+  const actions = useCallback(
+    (row: CategoryTreeNode) => (
+      <Space size="small" wrap>
+        {row.parentId === null && (
+          <Button
+            type="link"
+            size="small"
+            icon={<FolderAddOutlined />}
+            onClick={() => setModal({ open: true, editing: null, parent: row })}
+            disabled={row.children.length > 0 || !row.enabled}
+            title={
+              row.children.length > 0
+                ? '该分类已有子分类'
+                : !row.enabled
+                  ? '请先启用该分类'
+                  : '新增子分类'
+            }
+          >
+            加子类
+          </Button>
+        )}
+        <Button
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => setModal({ open: true, editing: row, parent: null })}
+        >
+          编辑
+        </Button>
+        <Button type="link" size="small" onClick={() => handleToggleEnabled(row)}>
+          {row.enabled ? '停用' : '启用'}
+        </Button>
+        {!row.system && (
+          <Popconfirm
+            title="删除该分类？"
+            description="被引用或含子分类时将自动转为停用；未引用则彻底删除。"
+            okText="删除"
+            cancelText="取消"
+            onConfirm={() => handleRemove(row)}
+          >
+            <Button type="link" size="small" danger icon={<DeleteOutlined />}>
+              删除
+            </Button>
+          </Popconfirm>
+        )}
+      </Space>
+    ),
+    [handleRemove, handleToggleEnabled],
+  );
+  const categoryRecord = (row: CategoryTreeNode) => (
+    <RecordItem
+      key={row.id}
+      nested={row.parentId !== null}
+      name={row.name}
+      meta={`${row.parentId === null ? '一级' : '二级'}${row.system ? ' · 系统预置' : ''} · ${row.enabled ? '启用' : '已停用'}`}
+      value={
+        <Tag color={row.type === 'INCOME' ? 'success' : 'error'}>
+          {CATEGORY_TYPE_LABEL[row.type]}
+        </Tag>
+      }
+      actions={actions(row)}
+    >
+      <div>同级排序：{row.sortOrder}</div>
+    </RecordItem>
+  );
   const columns = useMemo<ColumnsType<CategoryTreeNode>>(() => {
     return [
       {
@@ -244,7 +312,7 @@ export function CategoriesPage() {
         key: 'name',
         ellipsis: true,
         render: (name: string, row) => (
-          <Space size="small">
+          <Space size="small" wrap>
             <Text strong={row.enabled} type={row.enabled ? undefined : 'secondary'}>
               {name}
             </Text>
@@ -289,76 +357,23 @@ export function CategoriesPage() {
       {
         title: '操作',
         key: 'action',
-        width: 250,
-        render: (_, row) => (
-          <Space size="small" wrap>
-            {row.parentId === null && (
-              <Button
-                type="link"
-                size="small"
-                icon={<FolderAddOutlined />}
-                onClick={() => setModal({ open: true, editing: null, parent: row })}
-                disabled={row.children.length > 0 || !row.enabled}
-                title={
-                  row.children.length > 0
-                    ? '该分类已有子分类'
-                    : !row.enabled
-                      ? '请先启用该分类'
-                      : '新增子分类'
-                }
-              >
-                加子类
-              </Button>
-            )}
-            <Button
-              type="link"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => setModal({ open: true, editing: row, parent: null })}
-            >
-              编辑
-            </Button>
-            <Button type="link" size="small" onClick={() => handleToggleEnabled(row)}>
-              {row.enabled ? '停用' : '启用'}
-            </Button>
-            {!row.system && (
-              <Popconfirm
-                title="删除该分类？"
-                description="被引用或含子分类时将自动转为停用；未引用则彻底删除。"
-                okText="删除"
-                cancelText="取消"
-                onConfirm={() => handleRemove(row)}
-              >
-                <Button type="link" size="small" danger icon={<DeleteOutlined />}>
-                  删除
-                </Button>
-              </Popconfirm>
-            )}
-          </Space>
-        ),
+        width: 300,
+        render: (_, row) => actions(row),
       },
     ];
-  }, [handleRemove, handleToggleEnabled]);
+  }, [actions]);
 
   return (
     <div className="categories">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="page-heading">
         <Title level={4} style={{ margin: 0 }}>
           分类设置
         </Title>
-        <Space>
+        <Space wrap className="page-tools">
           <Select
             style={{ width: 110 }}
-            placeholder="类型"
+            placeholder="全部类型"
+            aria-label="收支类型筛选"
             allowClear
             value={typeFilter}
             onChange={(v: CategoryType | undefined) => setTypeFilter(v)}
@@ -377,24 +392,46 @@ export function CategoriesPage() {
         </Space>
       </div>
 
-      <Card>
-        <Table<CategoryTreeNode>
-          rowKey="id"
-          loading={treeQ.isLoading}
-          columns={columns}
-          dataSource={roots}
-          pagination={false}
-          defaultExpandAllRows
-          locale={{
-            emptyText:
-              roots.length === 0 && !treeQ.isLoading
-                ? '还没有分类，点击右上角"新增根分类"开始'
-                : undefined,
-          }}
-        />
+      <Card className="records-panel">
+        {treeQ.isError ? (
+          <LoadError retry={treeQ.refetch} />
+        ) : compact ? (
+          <CompactRecords
+            loading={treeQ.isLoading}
+            empty={roots.length ? undefined : '没有符合条件的分类'}
+          >
+            {roots.map((root) => (
+              <div key={root.id} className="category-group">
+                {categoryRecord(root)}
+                {root.children.length > 0 && (
+                  <details className="category-children" open>
+                    <summary>{root.children.length} 个子分类</summary>
+                    {root.children.map(categoryRecord)}
+                  </details>
+                )}
+              </div>
+            ))}
+          </CompactRecords>
+        ) : (
+          <Table<CategoryTreeNode>
+            rowKey="id"
+            loading={treeQ.isLoading}
+            columns={columns}
+            dataSource={roots}
+            pagination={false}
+            defaultExpandAllRows
+            locale={{
+              emptyText:
+                roots.length === 0 && !treeQ.isLoading
+                  ? '还没有分类，点击右上角"新增根分类"开始'
+                  : undefined,
+            }}
+          />
+        )}
       </Card>
 
       <CategoryModal
+        key={modal.editing?.id ?? (modal.parent ? `child-${modal.parent.id}` : 'new')}
         state={modal}
         submitting={submitting}
         onCancel={() => setModal({ open: false, editing: null, parent: null })}

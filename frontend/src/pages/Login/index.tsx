@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { App, Button, Card, Form, Input, Typography } from 'antd';
-import { LockOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons';
+import { App, Button, Form, Input } from 'antd';
+import { ArrowRightOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
 import { authApi } from '../../api/auth';
 import { getBusinessMessage } from '../../api/client';
 import { useAuthStore } from '../../stores/auth.store';
@@ -9,10 +8,6 @@ import { useAuthStore } from '../../stores/auth.store';
 interface LoginFormValues {
   username: string;
   password: string;
-}
-
-interface LocationState {
-  from?: { pathname?: string };
 }
 
 /**
@@ -26,12 +21,8 @@ interface LocationState {
  */
 export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
   const { message } = App.useApp();
-
-  const fromPath = (location.state as LocationState | null)?.from?.pathname ?? '/';
 
   const onFinish = async (values: LoginFormValues) => {
     setSubmitting(true);
@@ -39,7 +30,7 @@ export function LoginPage() {
       const result = await authApi.login(values.username, values.password);
       setAccessToken(result.accessToken);
       message.success('登录成功');
-      navigate(fromPath, { replace: true });
+      // RedirectIfAuthenticated owns the return path, including search and hash.
     } catch (err) {
       message.error(getBusinessMessage(err, '登录失败'));
     } finally {
@@ -48,36 +39,17 @@ export function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'var(--color-surface-canvas)',
-      }}
-    >
-      <Card
-        style={{
-          width: 380,
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-tier-3)',
-          border: '1px solid var(--color-border-strong)',
-        }}
-        styles={{ body: { padding: 32 } }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <LoginOutlined style={{ fontSize: 40, color: 'var(--color-primary)' }} />
-          <Typography.Title level={3} style={{ marginTop: 12, marginBottom: 0 }}>
-            LedgerFlow
-          </Typography.Title>
-          <Typography.Text type="secondary">个人记账系统 · 登录</Typography.Text>
+    <main className="lf-login">
+      <section className="login-box" aria-labelledby="login-title">
+        <div className="lf-brand">
+          <img src="/favicon.svg" width="38" height="38" alt="" />
+          LedgerFlow
         </div>
-
+        <h1 id="login-title">登录个人账本</h1>
         <Form<LoginFormValues>
           layout="vertical"
           onFinish={onFinish}
-          autoComplete="off"
+          size="large"
           initialValues={{ username: '', password: '' }}
           requiredMark={false}
         >
@@ -95,7 +67,9 @@ export function LoginPage() {
           >
             <Input
               prefix={<UserOutlined />}
-              placeholder="admin"
+              placeholder="请输入用户名"
+              autoCapitalize="none"
+              spellCheck={false}
               autoComplete="username"
               allowClear
             />
@@ -111,7 +85,7 @@ export function LoginPage() {
           >
             <Input.Password
               prefix={<LockOutlined />}
-              placeholder="••••••••"
+              placeholder="请输入密码"
               autoComplete="current-password"
             />
           </Form.Item>
@@ -122,22 +96,20 @@ export function LoginPage() {
               htmlType="submit"
               loading={submitting}
               block
-              icon={<LoginOutlined />}
+              icon={<ArrowRightOutlined />}
+              iconPosition="end"
             >
               登录
             </Button>
           </Form.Item>
         </Form>
 
-        <Typography.Paragraph
-          type="secondary"
-          style={{ fontSize: 12, marginTop: 16, marginBottom: 0, textAlign: 'center' }}
-        >
-          默认管理员账号在 <code>backend/.env</code> 的 <code>ADMIN_USERNAME</code> /{' '}
-          <code>ADMIN_PASSWORD</code>；首次启动自动创建或通过 <code>npm run init:admin</code>{' '}
-          初始化。
-        </Typography.Paragraph>
-      </Card>
-    </div>
+        <details className="login-help">
+          <summary>首次登录？</summary>
+          管理员账号由部署时的 <code>backend/.env</code> 配置。首次启动自动创建，也可运行{' '}
+          <code>npm run init:admin</code> 初始化。
+        </details>
+      </section>
+    </main>
   );
 }

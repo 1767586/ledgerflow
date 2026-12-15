@@ -1,16 +1,26 @@
-/**
- * 报表共用图块（阶段 4：Dashboard 与 报表页 P08 复用）。
- *
- * 每块返回一张自带标题的 <Card className="dashboard-card">；页面只负责
- * 摆 Row/Col、发起 useQuery 并把 data 传入。避免两页重复构造图表 option。
- *
- * 图表（ECharts）走 canvas，无法解析 CSS 变量：柱/线/饼主色用字面量
- * （与 tokens.css 财务色一致），文字/网格线/提示框按主题传入字面量色。
- */
-import { useMemo } from 'react';
-import { Card, Col, Empty, Row, Statistic, Tag, Typography } from 'antd';
-import { WalletOutlined } from '@ant-design/icons';
-import ReactECharts from 'echarts-for-react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Button, Card, Empty, Progress, Skeleton } from 'antd';
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  BankOutlined,
+  CreditCardOutlined,
+  DownOutlined,
+  EyeInvisibleOutlined,
+  EyeOutlined,
+  MobileOutlined,
+  RightOutlined,
+  UpOutlined,
+  WalletOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import * as echarts from 'echarts/core';
+import { LineChart, BarChart, PieChart } from 'echarts/charts';
+import { LegendComponent, TooltipComponent, GridComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 import type { EChartsOption } from 'echarts';
 import type {
   AccountBalance,
@@ -19,264 +29,343 @@ import type {
   MonthlySummary,
   TrendPoint,
 } from '../api/types';
+import { budgetApi } from '../api/budgets';
 import { formatMoney, yuan } from '../utils/format';
 import { ACCOUNT_TYPE_LABEL } from '../constants/ledger';
 import { useThemeStore } from '../stores/theme.store';
+import { usePhone } from '../hooks/useNarrow';
+import { LoadError } from './ResponsiveFields';
 
-const { Text } = Typography;
+echarts.use([
+  LineChart,
+  BarChart,
+  PieChart,
+  LegendComponent,
+  TooltipComponent,
+  GridComponent,
+  CanvasRenderer,
+]);
 
-// 图表主色（不随主题，两态通用）
-const INCOME_COLOR = '#059669';
-const EXPENSE_COLOR = '#E11D48';
-
-/** 各图表共用，仅文字 / 分隔线 / 提示框按亮暗切换 */
-function useChartPalette() {
-  const dark = useThemeStore((s) => s.theme) === 'dark';
-  return {
-    dark,
-    text: dark ? '#E2E8F0' : '#0B1C30',
-    splitLine: dark ? '#334155' : '#E2E8F0',
-    axisLine: dark ? '#475569' : '#CBD5E1',
-    tooltipBg: dark ? '#1E293B' : '#FFFFFF',
-    tooltipBorder: dark ? '#475569' : '#E2E8F0',
-    pieBorder: dark ? '#1E293B' : '#FFFFFF',
-  };
-}
-
-/** ECharts tooltip 金额文本（值可能是 number 或 string） */
-function moneyTip(value: unknown): string {
-  const n = Number(value);
-  return Number.isFinite(n) ? yuan(n.toFixed(2)) : String(value ?? '');
-}
-
-/** ECharts 仅在图表适配层把金额字符串转 number */
-function chartValue(value: string): number {
-  return Number(value);
-}
-
-/** 空数据占位高度，与图表高一致，避免布局跳动 */
-const EMPTY_H = 300;
-
-/* ============================================================
-   1. 收支汇总卡（本月/区间 收入 / 支出 / 结余）
-   ============================================================ */
-export function SummaryStatCard({
-  title = '收支汇总',
-  data,
-  loading,
-}: {
-  title?: string;
-  data?: MonthlySummary | null;
+interface Status {
   loading?: boolean;
+  retry?: () => void;
+}
+interface ChartProps<T> extends Status {
+  title: string;
+  data: T[];
+  emptyText: string;
+}
+
+function Panel({
+  title,
+  loading,
+  retry,
+  children,
+  action,
+  className = '',
+}: Status & {
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+  className?: string;
 }) {
   return (
-    <Card className="dashboard-card" loading={loading}>
-      <div className="dashboard-card__title">{title}</div>
-      <Row gutter={[16, 16]}>
-        <Col span={8}>
-          <Statistic
-            title="收入"
-            value={data ? Number(data.income) : 0}
-            precision={2}
-            prefix="¥"
-            valueStyle={{ color: 'var(--color-finance-income)' }}
-          />
-        </Col>
-        <Col span={8}>
-          <Statistic
-            title="支出"
-            value={data ? Number(data.expense) : 0}
-            precision={2}
-            prefix="¥"
-            valueStyle={{ color: 'var(--color-finance-expense)' }}
-          />
-        </Col>
-        <Col span={8}>
-          <Statistic
-            title="结余"
-            value={data ? Number(data.balance) : 0}
-            precision={2}
-            prefix="¥"
-            valueStyle={{
-              color:
-                data && Number(data.balance) < 0
-                  ? 'var(--color-finance-negative-balance)'
-                  : 'var(--color-finance-income)',
-            }}
-          />
-        </Col>
-      </Row>
-    </Card>
-  );
-}
-
-/* ============================================================
-   2. 账户余额卡（当前余额，点值数据）
-   ============================================================ */
-export function BalancesCard({
-  title = '账户余额',
-  accounts,
-  loading,
-}: {
-  title?: string;
-  accounts: AccountBalance[];
-  loading?: boolean;
-}) {
-  return (
-    <Card className="dashboard-card" loading={loading}>
-      <div className="dashboard-card__title">
-        <WalletOutlined style={{ marginRight: 6 }} />
-        {title}
+    <Card className={`dashboard-card ${className}`}>
+      <div className="panel-heading">
+        <h2>{title}</h2>
+        {action}
       </div>
-      {accounts.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无账户" />
+      {retry ? (
+        <LoadError retry={retry} label={title} />
+      ) : loading ? (
+        <Skeleton active paragraph={{ rows: 3 }} />
       ) : (
-        <div className="dashboard-balances">
-          {accounts.map((a) => (
-            <BalanceCardInner key={a.id} account={a} />
-          ))}
-        </div>
+        children
       )}
     </Card>
   );
 }
 
-function BalanceCardInner({ account }: { account: AccountBalance }) {
-  const negative = Number(account.currentBalance) < 0;
+function Placeholder({ text }: { text: string }) {
   return (
-    <Card size="small" className="dashboard-balance-card">
-      <div className="dashboard-balance-card__head">
-        <Text strong>{account.name}</Text>
-        <Tag color="default" style={{ marginInlineEnd: 0 }}>
-          {ACCOUNT_TYPE_LABEL[account.type]}
-        </Tag>
-      </div>
-      <div
-        style={{
-          fontSize: 20,
-          fontWeight: 600,
-          color: negative ? 'var(--color-finance-negative-balance)' : 'var(--color-on-surface)',
-        }}
-      >
-        {formatMoney(account.currentBalance)}
-      </div>
-    </Card>
+    <div className="panel-empty">
+      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={text} />
+    </div>
   );
 }
 
-/* ============================================================
-   3. 收支趋势折线（按日）
-   ============================================================ */
-export function TrendCard({
-  title = '收支趋势',
+export function SummaryStatCard({
+  title,
   data,
   loading,
-  emptyText = '暂无数据',
-  height = 300,
-}: {
-  title?: string;
-  data: TrendPoint[];
-  loading?: boolean;
-  emptyText?: string;
-  height?: number;
-}) {
-  const palette = useChartPalette();
+  retry,
+}: Status & { title: string; data?: MonthlySummary }) {
+  const [hidden, setHidden] = useState(false);
+  if (retry) return <LoadError label="收支汇总" retry={retry} />;
+  const amount = (key: keyof MonthlySummary) =>
+    !data || loading ? '—' : hidden ? '••••••' : yuan(data[key]);
+  return (
+    <section aria-label="收支汇总" className="summary-strip" aria-busy={loading}>
+      <div className="summary-balance">
+        <div className="summary-caption">
+          {title}结余
+          <Button
+            type="text"
+            aria-label={hidden ? '显示收支金额' : '隐藏收支金额'}
+            aria-pressed={hidden}
+            icon={hidden ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+            onClick={() => setHidden(!hidden)}
+          />
+        </div>
+        <strong className="numeric">{amount('balance')}</strong>
+      </div>
+      <div className="summary-detail income">
+        <div className="summary-caption">
+          <ArrowDownOutlined />
+          {title}收入
+        </div>
+        <strong className="numeric">{amount('income')}</strong>
+      </div>
+      <div className="summary-detail expense">
+        <div className="summary-caption">
+          <ArrowUpOutlined />
+          {title}支出
+        </div>
+        <strong className="numeric">{amount('expense')}</strong>
+      </div>
+    </section>
+  );
+}
 
+const accountIcons = {
+  CASH: <WalletOutlined />,
+  BANK_CARD: <BankOutlined />,
+  CREDIT_CARD: <CreditCardOutlined />,
+  E_WALLET: <MobileOutlined />,
+};
+export function BalancesCard({
+  accounts,
+  loading,
+  retry,
+}: Status & { accounts: AccountBalance[] }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Panel
+      title="当前账户余额"
+      loading={loading}
+      retry={retry}
+      action={
+        <Link to="/accounts">
+          管理 <RightOutlined />
+        </Link>
+      }
+    >
+      {accounts.length === 0 ? (
+        <Placeholder text="暂无账户" />
+      ) : (
+        <>
+          <ul className="balance-rows">
+            {(expanded ? accounts : accounts.slice(0, 4)).map((a) => {
+              const negative = Number(a.currentBalance) < 0;
+              return (
+                <li key={a.id}>
+                  <span className={`account-icon ${a.type}`}>{accountIcons[a.type]}</span>
+                  <span className="account-name">
+                    {a.name}
+                    <small>
+                      {ACCOUNT_TYPE_LABEL[a.type]}
+                      {!a.enabled && ' · 已停用'}
+                    </small>
+                  </span>
+                  <span className={`account-value numeric${negative ? ' expense' : ''}`}>
+                    {yuan(a.currentBalance)}
+                    {negative && (
+                      <small>
+                        <WarningOutlined /> 已透支
+                      </small>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {accounts.length > 4 && (
+            <Button
+              type="text"
+              block
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? (
+                <>
+                  收起 <UpOutlined />
+                </>
+              ) : (
+                <>
+                  全部 {accounts.length} 个账户 <DownOutlined />
+                </>
+              )}
+            </Button>
+          )}
+        </>
+      )}
+    </Panel>
+  );
+}
+
+/** Canvas does not resolve CSS variables. Palette is paired with tokens.css. */
+function usePalette() {
+  const dark = useThemeStore((s) => s.theme === 'dark');
+  return useMemo(
+    () => ({
+      text: dark ? '#c5d0e4' : '#596b85',
+      line: dark ? '#324058' : '#e5eaf2',
+      surface: dark ? '#151f32' : '#ffffff',
+      income: dark ? '#3bd9ac' : '#058e6a',
+      expense: dark ? '#ff8295' : '#df5268',
+      categories: dark
+        ? [
+            '#7c9eff',
+            '#43c7c6',
+            '#edb55f',
+            '#9d92fa',
+            '#eb8396',
+            '#6cb4f4',
+            '#8ccca5',
+            '#efd899',
+            '#cab2f8',
+          ]
+        : [
+            '#416be5',
+            '#24aaa8',
+            '#eaa845',
+            '#8a74dc',
+            '#e67588',
+            '#579cdf',
+            '#65b485',
+            '#caa349',
+            '#bc82c7',
+          ],
+    }),
+    [dark],
+  );
+}
+function moneyTip(value: unknown) {
+  return Number.isFinite(Number(value)) ? yuan(Number(value).toFixed(2)) : String(value ?? '');
+}
+function ticks(n: number) {
+  return n >= 1e8
+    ? `${+(n / 1e8).toFixed(2)}亿`
+    : n >= 1e4
+      ? `${+(n / 1e4).toFixed(2)}万`
+      : String(n);
+}
+function Plot({ option, height, label }: { option: EChartsOption; height: number; label: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const instance = useRef<echarts.ECharts>();
+  useLayoutEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    const chart = echarts.init(element);
+    instance.current = chart;
+    // The parent can change width without a window resize, e.g. on rail collapse.
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth && element.clientHeight && !chart.isDisposed()) chart.resize();
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      chart.dispose();
+      instance.current = undefined;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    instance.current?.setOption({ ...option, animation: false }, { notMerge: true });
+  }, [option]);
+  return (
+    <div ref={host} className="lf-chart" role="figure" aria-label={label} style={{ height }} />
+  );
+}
+
+export function TrendCard({ title, data, emptyText, ...status }: ChartProps<TrendPoint>) {
+  const palette = usePalette();
+  const phone = usePhone();
   const option = useMemo<EChartsOption>(
     () => ({
-      textStyle: { color: palette.text },
+      color: [palette.income, palette.expense],
       tooltip: {
+        confine: true,
         trigger: 'axis',
-        backgroundColor: palette.tooltipBg,
-        borderColor: palette.tooltipBorder,
+        backgroundColor: palette.surface,
+        borderColor: palette.line,
         textStyle: { color: palette.text },
         valueFormatter: moneyTip,
       },
-      legend: { data: ['收入', '支出'], top: 0, textStyle: { color: palette.text } },
-      grid: { left: 8, right: 16, top: 32, bottom: 0, containLabel: true },
+      legend: {
+        data: ['收入', '支出'],
+        top: 0,
+        right: 0,
+        itemWidth: 14,
+        itemHeight: 8,
+        icon: 'roundRect',
+        itemGap: 20,
+        textStyle: { color: palette.text },
+      },
+      grid: { left: 2, right: 19, top: 44, bottom: 5, containLabel: true },
       xAxis: {
         type: 'category',
-        data: data.map((p) => p.date.slice(5)), // YYYY-MM-DD → MM-DD
+        data: data.map((p) => p.date.slice(5)),
         boundaryGap: false,
-        axisLine: { lineStyle: { color: palette.axisLine } },
-        axisLabel: { color: palette.text },
+        axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: { hideOverlap: true, margin: 13, color: palette.text },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: palette.text },
-        splitLine: { lineStyle: { color: palette.splitLine } },
+        splitNumber: 4,
+        axisLabel: { formatter: ticks, color: palette.text },
+        splitLine: { lineStyle: { type: 'dashed', color: palette.line } },
       },
-      series: [
-        {
-          name: '收入',
-          type: 'line',
-          smooth: true,
-          showSymbol: false,
-          lineStyle: { color: INCOME_COLOR },
-          itemStyle: { color: INCOME_COLOR },
-          areaStyle: { opacity: 0.08 },
-          data: data.map((p) => chartValue(p.income)),
-        },
-        {
-          name: '支出',
-          type: 'line',
-          smooth: true,
-          showSymbol: false,
-          lineStyle: { color: EXPENSE_COLOR },
-          itemStyle: { color: EXPENSE_COLOR },
-          areaStyle: { opacity: 0.08 },
-          data: data.map((p) => chartValue(p.expense)),
-        },
-      ],
+      series: (['income', 'expense'] as const).map((key) => ({
+        name: key === 'income' ? '收入' : '支出',
+        type: 'line' as const,
+        smooth: 0.2,
+        showSymbol: data.length < 8,
+        symbolSize: 7,
+        lineStyle: { width: 2.4 },
+        areaStyle: { opacity: 0.055 },
+        data: data.map((p) => Number(p[key])),
+      })),
     }),
     [data, palette],
   );
-
   return (
-    <Card className="dashboard-card" loading={loading}>
-      <div className="dashboard-card__title">{title}</div>
-      {data.length === 0 && !loading ? (
-        <Empty
-          style={{
-            height: EMPTY_H,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          description={emptyText}
-        />
+    <Panel title={title} {...status}>
+      {data.length && data.some((p) => Number(p.income) || Number(p.expense)) ? (
+        <Plot label={title} option={option} height={phone ? 206 : 236} />
       ) : (
-        <ReactECharts option={option} style={{ height }} notMerge lazyUpdate />
+        <Placeholder text={emptyText} />
       )}
-    </Card>
+    </Panel>
   );
 }
 
-/* ============================================================
-   4. 支出分类占比（环形饼图）
-   ============================================================ */
 export function CategoryPieCard({
-  title = '支出分类占比',
+  title,
   data,
-  loading,
-  emptyText = '暂无支出',
-  height = 300,
-}: {
-  title?: string;
-  data: CategoryBreakdownItem[];
-  loading?: boolean;
-  emptyText?: string;
-  height?: number;
-}) {
-  const palette = useChartPalette();
-
+  emptyText,
+  ...status
+}: ChartProps<CategoryBreakdownItem>) {
+  const palette = usePalette();
+  const phone = usePhone();
   const option = useMemo<EChartsOption>(
     () => ({
-      textStyle: { color: palette.text },
+      color: palette.categories,
       tooltip: {
+        confine: true,
         trigger: 'item',
-        backgroundColor: palette.tooltipBg,
-        borderColor: palette.tooltipBorder,
+        backgroundColor: palette.surface,
+        borderColor: palette.line,
         textStyle: { color: palette.text },
         formatter: '{b}: ¥{c}（{d}%）',
       },
@@ -284,94 +373,92 @@ export function CategoryPieCard({
         type: 'scroll',
         orient: 'vertical',
         right: 0,
-        top: 'middle',
-        textStyle: { color: palette.text },
+        top: 'center',
+        height: '85%',
+        itemWidth: 10,
+        itemHeight: 10,
+        icon: 'circle',
+        itemGap: 14,
+        pageIconSize: 14,
+        formatter(name: string) {
+          const matches = data.filter((item) => (item.name || '未分类') === name);
+          return matches.length === 1 ? `${name}  ${matches[0].percentage.toFixed(1)}%` : name;
+        },
+        pageTextStyle: { color: palette.text },
+        textStyle: { color: palette.text, width: phone ? 104 : 125, overflow: 'truncate' },
       },
       series: [
         {
           type: 'pie',
-          radius: ['40%', '68%'],
-          center: ['35%', '50%'],
-          itemStyle: { borderRadius: 4, borderColor: palette.pieBorder, borderWidth: 1 },
+          radius: ['51%', '72%'],
+          center: ['30%', '50%'],
+          avoidLabelOverlap: true,
+          itemStyle: { borderRadius: 4, borderColor: palette.surface, borderWidth: 2 },
           label: { show: false },
-          data: data.map((b) => ({ name: b.name || '未分类', value: chartValue(b.amount) })),
+          data: data.map((item) => ({ name: item.name || '未分类', value: Number(item.amount) })),
+        },
+      ],
+      media: [
+        {
+          query: { maxWidth: 322 },
+          option: {
+            series: [{ radius: ['43%', '61%'], center: ['28%', '50%'] }],
+            legend: { textStyle: { width: 90 } },
+          },
         },
       ],
     }),
-    [data, palette],
+    [palette, data, phone],
   );
-
   return (
-    <Card className="dashboard-card" loading={loading}>
-      <div className="dashboard-card__title">{title}</div>
-      {data.length === 0 && !loading ? (
-        <Empty
-          style={{
-            height: EMPTY_H,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          description={emptyText}
-        />
+    <Panel title={title} {...status}>
+      {data.length ? (
+        <Plot label={title} option={option} height={phone ? 204 : 236} />
       ) : (
-        <ReactECharts option={option} style={{ height }} notMerge lazyUpdate />
+        <Placeholder text={emptyText} />
       )}
-    </Card>
+    </Panel>
   );
 }
 
-/* ============================================================
-   5. 支出 Top N 柱状（横向，最大在顶部）
-   ============================================================ */
-export function TopCategoriesCard({
-  title = '支出 Top 5',
-  data,
-  loading,
-  emptyText = '暂无支出',
-  height = 300,
-}: {
-  title?: string;
-  data: CategoryStat[];
-  loading?: boolean;
-  emptyText?: string;
-  height?: number;
-}) {
-  const palette = useChartPalette();
-
+export function TopCategoriesCard({ title, data, emptyText, ...status }: ChartProps<CategoryStat>) {
+  const palette = usePalette();
   const option = useMemo<EChartsOption>(() => {
-    // y 轴自下而上排列，反转让金额最大者显示在最上方
     const rows = [...data].reverse();
     return {
-      textStyle: { color: palette.text },
       tooltip: {
         trigger: 'item',
-        backgroundColor: palette.tooltipBg,
-        borderColor: palette.tooltipBorder,
+        confine: true,
+        backgroundColor: palette.surface,
+        borderColor: palette.line,
         textStyle: { color: palette.text },
         valueFormatter: moneyTip,
       },
-      grid: { left: 8, right: 24, top: 8, bottom: 0, containLabel: true },
-      xAxis: {
-        type: 'value',
-        axisLabel: { color: palette.text },
-        splitLine: { lineStyle: { color: palette.splitLine } },
+      grid: {
+        left: 2,
+        right: Math.min(135, 15 + Math.max(8, ...rows.map((r) => yuan(r.amount).length)) * 7),
+        top: 4,
+        bottom: 0,
+        containLabel: true,
       },
+      xAxis: { type: 'value', show: false },
       yAxis: {
         type: 'category',
         data: rows.map((r) => r.name || '未分类'),
-        axisLine: { lineStyle: { color: palette.axisLine } },
-        axisLabel: { color: palette.text },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: palette.text, width: 62, overflow: 'truncate', interval: 0 },
       },
       series: [
         {
           type: 'bar',
-          data: rows.map((r) => chartValue(r.amount)),
-          barMaxWidth: 28,
-          itemStyle: { color: EXPENSE_COLOR, borderRadius: [0, 4, 4, 0] },
+          data: rows.map((r) => Number(r.amount)),
+          barMaxWidth: 12,
+          itemStyle: { color: palette.expense, borderRadius: 4 },
           label: {
             show: true,
             position: 'right',
+            distance: 7,
             color: palette.text,
             formatter: (p) => moneyTip(p.value),
           },
@@ -379,46 +466,80 @@ export function TopCategoriesCard({
       ],
     };
   }, [data, palette]);
-
   return (
-    <Card className="dashboard-card" loading={loading}>
-      <div className="dashboard-card__title">{title}</div>
-      {data.length === 0 && !loading ? (
-        <Empty
-          style={{
-            height: EMPTY_H,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          description={emptyText}
-        />
+    <Panel title={title} {...status}>
+      {data.length ? (
+        <Plot label={title} option={option} height={218} />
       ) : (
-        <ReactECharts option={option} style={{ height }} notMerge lazyUpdate />
+        <Placeholder text={emptyText} />
       )}
-    </Card>
+    </Panel>
   );
 }
 
-/* ============================================================
-   6. 预算进度空状态卡（预算业务在阶段 5 填充）
-   ============================================================ */
-export function BudgetPlaceholderCard({ title = '预算进度' }: { title?: string }) {
+export function BudgetCard({ month }: { month?: string }) {
+  const status = useQuery({
+    queryKey: ['budget-status', month],
+    queryFn: () => budgetApi.status(month),
+    enabled: Boolean(month),
+  });
+  const [expanded, setExpanded] = useState(false);
+  const items = status.data ?? [];
   return (
-    <Card className="dashboard-card dashboard-card--placeholder">
-      <div className="dashboard-card__title">{title}</div>
-      <Empty
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description={
-          <Text type="secondary">
-            预算与超支提醒将在下一阶段提供
-            <br />
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              本期仅作展示位
-            </Text>
-          </Text>
-        }
-      />
-    </Card>
+    <Panel
+      title={month ? `${month} 预算进度` : '月度预算'}
+      loading={status.isLoading}
+      retry={status.isError ? () => void status.refetch() : undefined}
+      action={
+        <Link to={month ? `/budgets?month=${month}` : '/budgets'}>
+          管理 <RightOutlined />
+        </Link>
+      }
+    >
+      {!month ? (
+        <Placeholder text="预算按自然月统计，请到预算管理查看各月进度" />
+      ) : items.length === 0 ? (
+        <Placeholder text="该月还没有设置预算" />
+      ) : (
+        <>
+          <div className="budget-rows">
+            {(expanded ? items : items.slice(0, 3)).map((item) => {
+              const pct = item.percentage;
+              const level = pct >= 100 ? 'expense' : pct >= 80 ? 'warning' : 'income';
+              return (
+                <div key={item.categoryId}>
+                  <div className="budget-head">
+                    <strong>{item.categoryName}</strong>
+                    <span className={level}>
+                      {pct >= 100 ? '超支 ' : pct >= 80 ? '接近上限 ' : ''}
+                      {pct.toFixed(1)}%
+                    </span>
+                  </div>
+                  <Progress
+                    percent={Math.min(100, pct)}
+                    showInfo={false}
+                    strokeColor={`var(--color-finance-${level})`}
+                    size="small"
+                  />
+                  <small className="numeric">
+                    {yuan(item.spent)} / {formatMoney(item.amount)}
+                  </small>
+                </div>
+              );
+            })}
+          </div>
+          {items.length > 3 && (
+            <Button
+              type="text"
+              block
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? '收起' : `全部 ${items.length} 项预算`}
+            </Button>
+          )}
+        </>
+      )}
+    </Panel>
   );
 }

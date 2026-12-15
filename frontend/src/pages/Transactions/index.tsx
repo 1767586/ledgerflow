@@ -1,8 +1,13 @@
+import { CompactRecords, RecordItem } from '../../components/CompactRecords';
+import { RangeField, LoadError } from '../../components/ResponsiveFields';
+import { useCompactList } from '../../hooks/useNarrow';
+import { getBusinessMessage } from '../../api/client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Card,
-  DatePicker,
+  App as AntApp,
+  Pagination,
   Input,
   InputNumber,
   Popconfirm,
@@ -12,7 +17,15 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  FilterOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -33,12 +46,14 @@ import {
 import type { TimePreset } from '../../constants/ledger';
 import { loadTxState, saveTxState, DEFAULT_TX_STATE } from './list-state';
 import type { TxListState } from './list-state';
-import { TransactionEditorPage } from './editor';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export function TransactionsListPage() {
   const navigate = useNavigate();
+  const compact = useCompactList();
+  const { message } = AntApp.useApp();
+  const [expanded, setExpanded] = useState(false);
   const queryClient = useQueryClient();
 
   const [filters, setFilters] = useState<TxListState>(() => loadTxState());
@@ -140,37 +155,78 @@ export function TransactionsListPage() {
     await queryClient.invalidateQueries({ queryKey: ['transactions'] });
     await queryClient.invalidateQueries({ queryKey: ['report'] });
     await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    await queryClient.invalidateQueries({ queryKey: ['budget-status'] });
   }, [queryClient]);
 
   const handleRemove = useCallback(
     async (id: number) => {
-      await transactionApi.remove(id);
-      await invalidateAfterChange();
+      try {
+        await transactionApi.remove(id);
+        if (items.length === 1 && filters.page > 1) setPage(filters.page - 1, filters.pageSize);
+        await invalidateAfterChange();
+        message.success('账目已删除');
+      } catch (error) {
+        message.error(getBusinessMessage(error, '删除失败，请重试'));
+      }
     },
-    [invalidateAfterChange],
+    [filters.page, filters.pageSize, items.length, setPage, invalidateAfterChange, message],
   );
 
+  const actions = useCallback(
+    (row: TransactionItem) => (
+      <Space size="small">
+        <Button
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => navigate(`/transactions/${row.id}/edit`)}
+        >
+          编辑
+        </Button>
+        <Popconfirm
+          title="删除这笔账目？"
+          description="删除后会更新账户余额，报表将不再统计这笔账目。"
+          okText="删除"
+          cancelText="取消"
+          onConfirm={() => handleRemove(row.id)}
+        >
+          <Button type="link" size="small" danger icon={<DeleteOutlined />}>
+            删除
+          </Button>
+        </Popconfirm>
+      </Space>
+    ),
+    [handleRemove, navigate],
+  );
+  const activeFilters = [
+    filters.type,
+    filters.accountId,
+    filters.categoryId,
+    filters.tagIds?.length,
+    filters.minAmount,
+    filters.maxAmount,
+  ].filter((v) => v != null).length;
   const columns = useMemo<ColumnsType<TransactionItem>>(() => {
     return [
       {
         title: '日期',
         dataIndex: 'date',
-        width: 110,
+        width: 118,
         render: (d: string) => <span className="numeric tabular">{d}</span>,
       },
       {
         title: '类型',
         dataIndex: 'type',
-        width: 70,
+        width: 82,
         render: (type: TransactionItem['type']) =>
           type === 'INCOME' ? <Tag color="success">收入</Tag> : <Tag color="error">支出</Tag>,
       },
-      { title: '分类', dataIndex: 'categoryName', width: 120, ellipsis: true },
-      { title: '账户', dataIndex: 'accountName', width: 120, ellipsis: true },
+      { title: '分类', dataIndex: 'categoryName', width: 106, ellipsis: true },
+      { title: '账户', dataIndex: 'accountName', width: 106, ellipsis: true },
       {
         title: '金额',
         dataIndex: 'amount',
-        width: 140,
+        width: 126,
         align: 'right',
         render: (amount: string, row) => (
           <span
@@ -191,7 +247,7 @@ export function TransactionsListPage() {
       {
         title: '标签',
         dataIndex: 'tags',
-        width: 160,
+        width: 100,
         ellipsis: true,
         render: (tags: TransactionItem['tags']) =>
           tags.length === 0 ? (
@@ -208,81 +264,89 @@ export function TransactionsListPage() {
       {
         title: '操作',
         key: 'action',
-        width: 130,
-        render: (_, row) => (
-          <Space size="small">
-            <Button
-              type="link"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => navigate(`/transactions/${row.id}/edit`)}
-            >
-              编辑
-            </Button>
-            <Popconfirm
-              title="删除这笔账目？"
-              description="删除后该账户余额将相应变动（软删除，可随时在报表中排除）。"
-              okText="删除"
-              cancelText="取消"
-              onConfirm={() => handleRemove(row.id)}
-            >
-              <Button type="link" size="small" danger icon={<DeleteOutlined />}>
-                删除
-              </Button>
-            </Popconfirm>
-          </Space>
-        ),
+        width: 162,
+        render: (_, row) => actions(row),
       },
     ];
-  }, [handleRemove, navigate]);
+  }, [actions]);
 
   return (
     <div className="tx-list">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-        }}
-      >
-        <Title level={4} style={{ margin: 0 }}>
-          账目明细
-        </Title>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => navigate('/transactions/new')}
-        >
-          记一笔
-        </Button>
+      <div className="page-heading">
+        <h1>账目明细</h1>
+        <Text type="secondary">{pagination && `共 ${pagination.total} 笔`}</Text>
       </div>
-
-      <Card style={{ marginBottom: 16 }}>
-        <Space wrap size={[8, 8]}>
+      <section className="tx-filters" aria-label="账目筛选">
+        <div className="filter-bar">
           <Select
-            style={{ width: 130 }}
+            aria-label="时间区间"
             options={TIME_PRESET_OPTIONS}
             value={filters.preset}
             onChange={handlePresetChange}
           />
-          {filters.preset === 'custom' && (
-            <DatePicker.RangePicker
-              value={filters.from && filters.to ? [dayjs(filters.from), dayjs(filters.to)] : null}
-              allowClear={false}
-              disabledDate={(d) => d.isAfter(dayjs(), 'day')}
-              onChange={(dates) => {
-                if (dates && dates[0] && dates[1]) {
-                  applyFilters({
-                    from: dates[0].format('YYYY-MM-DD'),
-                    to: dates[1].format('YYYY-MM-DD'),
-                  });
-                }
-              }}
-            />
-          )}
           <Select
-            style={{ width: 90 }}
+            aria-label="排序方式"
+            options={SORT_OPTIONS}
+            value={filters.sort}
+            onChange={(sort) => applyFilters({ sort })}
+          />
+          <form
+            className="tx-search"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              applyFilters({ keyword: keywordDraft.trim() || undefined });
+            }}
+          >
+            <Input
+              aria-label="备注关键字"
+              placeholder="搜索备注"
+              maxLength={200}
+              allowClear
+              value={keywordDraft}
+              enterKeyHint="search"
+              onChange={(e) => setKeywordDraft(e.target.value)}
+              onClear={() => applyFilters({ keyword: undefined })}
+            />
+            <Button aria-label="搜索" htmlType="submit" icon={<SearchOutlined />} />
+          </form>
+          <Button
+            icon={<FilterOutlined />}
+            aria-expanded={expanded}
+            aria-controls="advanced"
+            data-count={activeFilters || undefined}
+            aria-label={`${expanded ? '收起筛选' : '筛选'}${activeFilters ? `，${activeFilters} 个条件` : ''}`}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? '收起' : '筛选'}
+            {activeFilters ? ` (${activeFilters})` : ''}
+          </Button>
+          <Button
+            className="tx-reset"
+            icon={<ReloadOutlined />}
+            aria-label="重置筛选"
+            onClick={resetFilters}
+          >
+            <span>重置</span>
+          </Button>
+        </div>
+        {filters.preset === 'custom' && (
+          <div className="custom-dates">
+            <RangeField
+              value={filters.from && filters.to ? [dayjs(filters.from), dayjs(filters.to)] : null}
+              onChange={(dates) =>
+                dates &&
+                applyFilters({
+                  from: dates[0].format('YYYY-MM-DD'),
+                  to: dates[1].format('YYYY-MM-DD'),
+                })
+              }
+            />
+          </div>
+        )}
+        <div id="advanced" className="filter-more" hidden={!expanded}>
+          <Select
+            aria-label="收支类型"
             placeholder="类型"
             allowClear
             options={[
@@ -290,10 +354,18 @@ export function TransactionsListPage() {
               { value: 'EXPENSE', label: '支出' },
             ]}
             value={filters.type}
-            onChange={(type) => applyFilters({ type })}
+            onChange={(type) =>
+              applyFilters({
+                type,
+                categoryId:
+                  type && allCategories.find((c) => c.id === filters.categoryId)?.type !== type
+                    ? undefined
+                    : filters.categoryId,
+              })
+            }
           />
           <Select
-            style={{ width: 150 }}
+            aria-label="筛选账户"
             placeholder="账户"
             allowClear
             showSearch
@@ -303,7 +375,7 @@ export function TransactionsListPage() {
             onChange={(accountId) => applyFilters({ accountId })}
           />
           <Select
-            style={{ width: 150 }}
+            aria-label="筛选分类"
             placeholder="分类"
             allowClear
             showSearch
@@ -316,13 +388,14 @@ export function TransactionsListPage() {
             onChange={(categoryId) => applyFilters({ categoryId })}
           />
           <Select
+            aria-label="筛选标签"
             mode="multiple"
-            style={{ minWidth: 160, maxWidth: 260 }}
             placeholder="标签"
             allowClear
             showSearch
             optionFilterProp="label"
             maxTagCount="responsive"
+            maxCount={10}
             options={allTags.map((t) => ({ value: t.id, label: t.name }))}
             value={filters.tagIds}
             onChange={(tagIds: number[]) =>
@@ -330,68 +403,123 @@ export function TransactionsListPage() {
             }
           />
           <InputNumber
-            style={{ width: 120 }}
+            aria-label="最小金额"
             placeholder="最小金额"
             min={0}
             precision={2}
+            inputMode="decimal"
             value={filters.minAmount}
             onChange={(v) => applyFilters({ minAmount: v ?? undefined })}
           />
           <InputNumber
-            style={{ width: 120 }}
+            aria-label="最大金额"
             placeholder="最大金额"
             min={0}
             precision={2}
+            inputMode="decimal"
             value={filters.maxAmount}
             onChange={(v) => applyFilters({ maxAmount: v ?? undefined })}
           />
-          <Input.Search
-            style={{ width: 200 }}
-            placeholder="备注关键字，回车搜索"
-            allowClear
-            value={keywordDraft}
-            onChange={(e) => setKeywordDraft(e.target.value)}
-            onSearch={() => applyFilters({ keyword: keywordDraft.trim() || undefined })}
+        </div>
+        {expanded && (accountsQ.isError || tagsQ.isError || categoriesQ.isError) && (
+          <LoadError
+            label="筛选选项"
+            retry={() => {
+              void accountsQ.refetch();
+              void tagsQ.refetch();
+              void categoriesQ.refetch();
+            }}
           />
-          <Select
-            style={{ width: 140 }}
-            options={SORT_OPTIONS}
-            value={filters.sort}
-            onChange={(sort) => applyFilters({ sort })}
+        )}
+      </section>
+      <Card className="records-panel">
+        {listQ.isError ? (
+          <LoadError label="账目" retry={listQ.refetch} />
+        ) : compact ? (
+          <>
+            <CompactRecords
+              loading={listQ.isLoading}
+              empty={!items.length ? '没有符合条件的账目' : undefined}
+            >
+              {items.map((row) => {
+                const income = row.type === 'INCOME';
+                const tone = income ? 'income' : 'expense';
+                return (
+                  <RecordItem
+                    key={row.id}
+                    lead={
+                      <span className={`tx-symbol ${tone}`}>
+                        {income ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+                      </span>
+                    }
+                    name={row.categoryName}
+                    meta={`${row.date} · ${row.accountName}`}
+                    value={
+                      <span className={`numeric ${tone}`}>
+                        {income ? '+' : '−'}
+                        {formatMoney(row.amount)}
+                      </span>
+                    }
+                    actions={actions(row)}
+                  >
+                    <div>
+                      {income ? '收入' : '支出'} · {row.accountName}
+                    </div>
+                    <div>
+                      标签：
+                      {row.tags.length
+                        ? row.tags.map((tag) => <Tag key={tag.id}>{tag.name}</Tag>)
+                        : '—'}
+                    </div>
+                    <div>备注：{row.note || '—'}</div>
+                  </RecordItem>
+                );
+              })}
+            </CompactRecords>
+            {(Boolean(pagination?.total) || filters.page > 1) && (
+              <div className="compact-pagination">
+                <Select
+                  aria-label="每页条数"
+                  value={filters.pageSize}
+                  options={[10, 20, 50].map((n) => ({ label: `${n} 条/页`, value: n }))}
+                  onChange={(size) => setPage(1, size)}
+                />
+                <Pagination
+                  simple={{ readOnly: true }}
+                  showSizeChanger={false}
+                  total={pagination?.total ?? 0}
+                  pageSize={filters.pageSize}
+                  current={filters.page}
+                  onChange={setPage}
+                />
+              </div>
+            )}
+          </>
+        ) : (
+          <Table<TransactionItem>
+            rowKey="id"
+            loading={listQ.isLoading}
+            columns={columns}
+            dataSource={items}
+            tableLayout="fixed"
+            locale={{ emptyText: '没有符合条件的账目' }}
+            pagination={{
+              current: pagination?.page ?? filters.page,
+              pageSize: pagination?.pageSize ?? filters.pageSize,
+              total: pagination?.total ?? 0,
+              showSizeChanger: true,
+              pageSizeOptions: [10, 20, 50],
+              showTotal: (total) => `共 ${total} 条`,
+              onChange: setPage,
+            }}
           />
-          <Button icon={<ReloadOutlined />} onClick={resetFilters}>
-            重置
-          </Button>
-        </Space>
+        )}
       </Card>
-
-      <Card>
-        <Table<TransactionItem>
-          rowKey="id"
-          loading={listQ.isLoading}
-          columns={columns}
-          dataSource={items}
-          scroll={{ x: 'max-content' }}
-
-          pagination={{
-            current: pagination?.page ?? filters.page,
-            pageSize: pagination?.pageSize ?? filters.pageSize,
-            total: pagination?.total ?? 0,
-            showSizeChanger: true,
-            pageSizeOptions: [10, 20, 50],
-            showTotal: (total) => `共 ${total} 条`,
-            onChange: setPage,
-          }}
-        />
-      </Card>
-
       {filters.preset !== 'all' && pagination && range.from && (
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          时间范围：{range.from} ~ {range.to}（{TIME_PRESET_LABEL[filters.preset]}）
-        </Text>
+        <p className="lf-footnote">
+          时间范围：{range.from} 至 {range.to}（{TIME_PRESET_LABEL[filters.preset]}）
+        </p>
       )}
     </div>
   );
 }
-
-export { TransactionEditorPage };

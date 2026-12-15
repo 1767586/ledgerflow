@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, type Location } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuthStore } from '../stores/auth.store';
 
@@ -19,8 +19,15 @@ export function RequireAuth({ children }: { children: ReactNode }) {
  */
 export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const location = useLocation();
   if (accessToken) {
-    return <Navigate to="/" replace />;
+    // Use only the in-app location recorded by RequireAuth, not a query parameter.
+    const from = (location.state as { from?: Location } | null)?.from;
+    const back =
+      from && /^\/(?!\/)/.test(from.pathname) && from.pathname !== '/login'
+        ? { pathname: from.pathname, search: from.search, hash: from.hash }
+        : '/';
+    return <Navigate to={back} replace />;
   }
   return <>{children}</>;
 }

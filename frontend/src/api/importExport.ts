@@ -62,7 +62,10 @@ export const importExportApi = {
   async upload(file: File | Blob): Promise<ImportResult> {
     const form = new FormData();
     form.append('file', file);
-    const { data } = await apiClient.post<ImportResult>('/transactions/import', form);
+    // Override the shared JSON default for this request only. The browser supplies the boundary.
+    const { data } = await apiClient.post<ImportResult>('/transactions/import', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return data;
   },
 

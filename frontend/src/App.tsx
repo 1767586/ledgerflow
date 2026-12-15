@@ -1,3 +1,4 @@
+import { useReduceMotion } from './hooks/useNarrow';
 import { ConfigProvider, App as AntApp, Spin, theme as antdTheme } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,57 +18,55 @@ import { useSessionBootstrap } from './hooks/useSessionBootstrap';
 export function App() {
   const theme = useThemeStore((s) => s.theme);
   const sessionStatus = useSessionBootstrap();
+  const reduceMotion = useReduceMotion();
 
   // 阶段 4：把主题写到 <html data-theme>（index.html 首帧脚本已做初值，这里保持后续切换同步）
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#151f32' : '#ffffff');
   }, [theme]);
 
-  // 主题化令牌：亮/暗各自一组（暗色用亮阶主色，保证按钮/链接在深底可读）
-  const isDark = theme === 'dark';
-  const themeConfig = useMemo(
-    () =>
-      isDark
-        ? {
-            algorithm: antdTheme.darkAlgorithm,
-            token: {
-              colorPrimary: '#3B82F6',
-              colorLink: '#60A5FA',
-              colorSuccess: '#34D399',
-              colorError: '#FB7185',
-              colorWarning: '#FBBF24',
-              borderRadius: 8,
-              fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
-            },
-            components: {
-              Layout: {
-                headerBg: '#1E293B',
-                bodyBg: '#0F172A',
-                siderBg: '#1E293B',
-              },
-            },
-          }
-        : {
-            algorithm: antdTheme.defaultAlgorithm,
-            token: {
-              colorPrimary: '#0F172A',
-              colorLink: '#2563EB',
-              colorSuccess: '#059669',
-              colorError: '#E11D48',
-              colorWarning: '#D97706',
-              borderRadius: 8,
-              fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
-            },
-            components: {
-              Layout: {
-                headerBg: '#FFFFFF',
-                bodyBg: '#F8FAFC',
-                siderBg: '#FFFFFF',
-              },
-            },
-          },
-    [isDark],
-  );
+  const themeConfig = useMemo(() => {
+    const dark = theme === 'dark';
+    const surface = dark ? '#151f32' : '#ffffff';
+    return {
+      algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      token: {
+        motion: !reduceMotion,
+        colorPrimary: dark ? '#6496ff' : '#2854d5',
+        colorLink: dark ? '#99bbff' : '#244eca',
+        colorSuccess: dark ? '#3bd9ac' : '#058363',
+        colorError: dark ? '#ff8295' : '#cf374d',
+        colorWarning: dark ? '#ffc45b' : '#a66005',
+        colorBgContainer: surface,
+        colorBgElevated: surface,
+        colorBgLayout: dark ? '#0c1423' : '#f5f7fb',
+        colorText: dark ? '#edf2ff' : '#152340',
+        colorTextSecondary: dark ? '#afbdd3' : '#596b85',
+        colorBorder: dark ? '#41516b' : '#d4ddea',
+        colorBorderSecondary: dark ? '#2a3850' : '#e2e8f2',
+        controlHeight: 38,
+        controlHeightLG: 46,
+        controlHeightSM: 30,
+        borderRadius: 9,
+        borderRadiusLG: 16,
+        fontFamily:
+          "Inter, Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif",
+      },
+      components: {
+        Button: { primaryShadow: 'none', defaultShadow: 'none', fontWeight: 500 },
+        Card: { headerFontSize: 16 },
+        Table: {
+          headerBg: dark ? '#1d2a40' : '#f6f8fc',
+          headerColor: dark ? '#c6d2eb' : '#566581',
+          cellPaddingInline: 12,
+          cellPaddingBlock: 13,
+        },
+      },
+    };
+  }, [theme, reduceMotion]);
 
   const queryClient = useMemo(
     () =>
@@ -90,14 +89,14 @@ export function App() {
           {sessionStatus === 'loading' ? (
             <div
               style={{
-                minHeight: '100vh',
+                minHeight: '100dvh',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: 'var(--color-surface-canvas)',
               }}
             >
-              <Spin size="large" tip="正在恢复会话…" />
+              <Spin size="large" aria-label="正在恢复会话" />
             </div>
           ) : (
             <AppRouter />

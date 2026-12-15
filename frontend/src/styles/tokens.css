@@ -1,25 +1,23 @@
-/**
- * 设计令牌（CSS 变量层）
- *
- * 基线来源：design/DESIGN_NOTES.md §2（已含阶段 0.5 最终决策）
- *   - 主色 `#0F172A`（替代 DESIGN.md YAML 的 `#000000`）
- *   - 预算阈值 80% / 100%（替代设计稿 85%）
- *   - 负余额中文文案 "已透支" / "余额为负"
- *
- * 本文件**不**复制 Stitch HTML；仅承载令牌值，供 AntD ConfigProvider
- * 与业务组件引用。
- */
-
 :root {
-  /* ---------- 主色（最终基线 #0F172A） ---------- */
-  --color-primary: #0f172a;
-  --color-primary-hover: #1e293b;
+  color-scheme: light;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --mobile-nav-height: 70px;
+  --hero: #18357b;
+  --accent-fill: #2854d5;
+  --accent-soft: #eaf0ff;
+  --icon-muted: #62718a;
+  --panel-radius: 16px;
+  --color-primary: #0c1423;
+  --color-primary-hover: #151f32;
   --color-primary-active: #020617;
   --color-primary-container: #131b2e;
   --color-on-primary: #ffffff;
 
   /* ---------- 次色 ---------- */
-  --color-secondary: #2563eb;
+  --color-secondary: #2854d5;
   --color-secondary-container: #316bf3;
   --color-on-secondary: #ffffff;
 
@@ -27,29 +25,29 @@
   --color-tertiary: #10b981;
 
   /* ---------- 财务语义色 ---------- */
-  --color-finance-income: #059669;
+  --color-finance-income: #058363;
   --color-finance-income-bg: #ecfdf5;
   --color-finance-income-border: #a7f3d0;
-  --color-finance-expense: #e11d48;
+  --color-finance-expense: #cf374d;
   --color-finance-expense-bg: #fff1f2;
   --color-finance-expense-border: #fecdd3;
-  --color-finance-warning: #d97706;
+  --color-finance-warning: #a66005;
   --color-finance-warning-bg: #fffbeb;
   --color-finance-warning-border: #fde68a;
   --color-finance-negative-balance: #991b1b;
 
   /* ---------- 表面 / 边框 / 文字 ---------- */
-  --color-surface-canvas: #f8fafc;
+  --color-surface-canvas: #f5f7fb;
   --color-surface-card: #ffffff;
-  --color-surface-subtle: #f1f5f9;
-  --color-surface-container: #e5eeff;
+  --color-surface-subtle: #f0f4fa;
+  --color-surface-container: #eaf0ff;
   --color-surface-container-high: #dce9ff;
 
-  --color-border-subtle: #e2e8f0;
+  --color-border-subtle: #e2e8f2;
   --color-border-strong: #cbd5e1;
 
-  --color-on-surface: #0b1c30;
-  --color-on-surface-variant: #45464d;
+  --color-on-surface: #152340;
+  --color-on-surface-variant: #596b85;
   --color-outline: #76777d;
 
   /* ---------- 错误 ---------- */
@@ -57,9 +55,9 @@
   --color-error-container: #ffdad6;
 
   /* ---------- 布局常量 ---------- */
-  --sidebar-width: 260px;
+  --sidebar-width: 226px;
   --sidebar-collapsed-width: 72px;
-  --topbar-height: 64px;
+  --topbar-height: 68px;
   --table-row-height: 48px;
 
   /* ---------- 间距 ---------- */
@@ -79,17 +77,16 @@
   --radius-xl: 0.75rem;
 
   /* ---------- 三层阴影 ---------- */
-  --shadow-tier-1: 0 1px 3px 0 rgba(15, 23, 42, 0.04),
-    0 1px 2px -1px rgba(15, 23, 42, 0.02);
-  --shadow-tier-2: 0 4px 6px -1px rgba(15, 23, 42, 0.07),
-    0 2px 4px -2px rgba(15, 23, 42, 0.05);
-  --shadow-tier-3: 0 20px 25px -5px rgba(15, 23, 42, 0.12),
-    0 8px 10px -6px rgba(15, 23, 42, 0.08);
+  --shadow-tier-1: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+  --shadow-tier-2: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-tier-3: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
 
   /* ---------- 字体 ---------- */
-  --font-headline: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-numeric: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  --font-headline: var(--font-body);
+  --font-body:
+    Inter, Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans CJK SC', sans-serif;
+  --font-numeric: Inter, Roboto, 'Segoe UI', Arial, sans-serif;
 }
 
 /* ============================================================
@@ -99,25 +96,30 @@
    色板基于 Slate 深色系，财务色改用亮阶以保证深底可读。
    ============================================================ */
 [data-theme='dark'] {
+  color-scheme: dark;
+  --hero: #213e83;
+  --accent-fill: #3e6ae2;
+  --accent-soft: #22365d;
+  --icon-muted: #b2c0d6;
   /* ---------- 表面 / 边框 / 文字 ---------- */
-  --color-surface-canvas: #0f172a;
-  --color-surface-card: #1e293b;
+  --color-surface-canvas: #0c1423;
+  --color-surface-card: #151f32;
   --color-surface-subtle: #0b1220;
   --color-surface-container: #2d3b52;
   --color-surface-container-high: #34435c;
 
-  --color-border-subtle: #334155;
+  --color-border-subtle: #2a3850;
   --color-border-strong: #475569;
 
-  --color-on-surface: #e2e8f0;
-  --color-on-surface-variant: #94a3b8;
+  --color-on-surface: #e2e8f2;
+  --color-on-surface-variant: #afbdd3;
   --color-outline: #64748b;
 
   /* ---------- 财务语义色（亮阶，深底可读） ---------- */
-  --color-finance-income: #34d399;
+  --color-finance-income: #3bd9ac;
   --color-finance-income-bg: #064e3b;
   --color-finance-income-border: #065f46;
-  --color-finance-expense: #fb7185;
+  --color-finance-expense: #ff8295;
   --color-finance-expense-bg: #4c0519;
   --color-finance-expense-border: #881337;
   --color-finance-warning: #fbbf24;
@@ -126,9 +128,9 @@
   --color-finance-negative-balance: #fda4af;
 
   /* ---------- 次色 / 错误 ---------- */
-  --color-secondary: #60a5fa;
+  --color-secondary: #99bbff;
   --color-secondary-container: #316bf3;
-  --color-tertiary: #34d399;
+  --color-tertiary: #3bd9ac;
   --color-error: #f87171;
   --color-error-container: #450a0a;
 

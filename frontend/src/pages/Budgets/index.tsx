@@ -1,3 +1,7 @@
+import { useSearchParams } from 'react-router-dom';
+import { CompactRecords, RecordItem } from '../../components/CompactRecords';
+import { LoadError } from '../../components/ResponsiveFields';
+import { useCompactList } from '../../hooks/useNarrow';
 import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
@@ -31,9 +35,9 @@ const { Title, Text } = Typography;
 
 /** 预算使用率预警颜色：<80% 绿、80%~100% 黄、≥100% 红（REQUIREMENTS §7.3） */
 function usageColor(percentage: number): string {
-  if (percentage >= 100) return '#E11D48';
-  if (percentage >= 80) return '#D97706';
-  return '#059669';
+  if (percentage >= 100) return 'var(--color-finance-expense)';
+  if (percentage >= 80) return 'var(--color-finance-warning)';
+  return 'var(--color-finance-income)';
 }
 
 function usageLabel(percentage: number): string {
@@ -78,20 +82,9 @@ function BudgetModal({
   const [form] = Form.useForm<BudgetFormValues>();
 
   // 打开时回填：编辑回填原值；新增给当前月、清空选择
-  const handleOpenChange = useCallback(
-    (visible: boolean) => {
-      if (visible) {
-        form.setFieldsValue(
-          editing
-            ? { categoryId: editing.categoryId, amount: Number(editing.amount) }
-            : { categoryId: undefined, amount: undefined },
-        );
-      } else {
-        form.resetFields();
-      }
-    },
-    [form, editing],
-  );
+  const initialValues = editing
+    ? { categoryId: editing.categoryId, amount: Number(editing.amount) }
+    : { categoryId: undefined, amount: undefined };
 
   return (
     <Modal
@@ -102,10 +95,15 @@ function BudgetModal({
       confirmLoading={submitting}
       destroyOnClose
       onCancel={onCancel}
-      afterOpenChange={handleOpenChange}
       onOk={() => form.submit()}
     >
-      <Form<BudgetFormValues> form={form} layout="vertical" onFinish={onSubmit} preserve={false}>
+      <Form<BudgetFormValues>
+        initialValues={initialValues}
+        form={form}
+        layout="vertical"
+        onFinish={onSubmit}
+        clearOnDestroy
+      >
         <Form.Item
           name="categoryId"
           label="支出分类"
@@ -125,6 +123,7 @@ function BudgetModal({
           rules={[{ required: true, message: '请输入预算金额' }]}
         >
           <InputNumber
+            inputMode="decimal"
             style={{ width: '100%' }}
             min={0.01}
             max={9_999_999_999.99}
@@ -143,7 +142,10 @@ export function BudgetsPage() {
   const queryClient = useQueryClient();
 
   // 选中月份 YYYY-MM，缺省当月（后端对缺失月份同样按当月处理，这里显式传入）
-  const [month, setMonth] = useState<string>(() => dayjs().format('YYYY-MM'));
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('month');
+  const month =
+    requested && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : dayjs().format('YYYY-MM');
   const [modal, setModal] = useState<{ open: boolean; editing: BudgetItem | null }>({
     open: false,
     editing: null,
@@ -232,6 +234,33 @@ export function BudgetsPage() {
     [invalidate, message],
   );
 
+  const compact = useCompactList();
+  const actions = useCallback(
+    (row: BudgetRow) => (
+      <Space size="small" wrap>
+        <Button
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => setModal({ open: true, editing: row })}
+        >
+          编辑
+        </Button>
+        <Popconfirm
+          title="删除该预算？"
+          description="仅删除预算设置，不影响历史账目。"
+          okText="删除"
+          cancelText="取消"
+          onConfirm={() => handleRemove(row.id)}
+        >
+          <Button type="link" size="small" danger icon={<DeleteOutlined />}>
+            删除
+          </Button>
+        </Popconfirm>
+      </Space>
+    ),
+    [handleRemove],
+  );
   const columns = useMemo<ColumnsType<BudgetRow>>(() => {
     return [
       {
@@ -264,7 +293,7 @@ export function BudgetsPage() {
       {
         title: '使用率',
         key: 'usage',
-        width: 260,
+        width: 272,
         render: (_, row) => {
           const color = usageColor(row.percentage);
           return (
@@ -273,7 +302,8 @@ export function BudgetsPage() {
                 size="small"
                 percent={Math.min(row.percentage, 100)}
                 strokeColor={color}
-                style={{ width: 160, margin: 0 }}
+                showInfo={false}
+                style={{ width: 110, margin: 0 }}
               />
               <Text className="numeric tabular" style={{ color, whiteSpace: 'nowrap' }}>
                 {row.percentage.toFixed(1)}%
@@ -288,62 +318,36 @@ export function BudgetsPage() {
       {
         title: '操作',
         key: 'action',
-        width: 130,
-        render: (_, row) => (
-          <Space size="small">
-            <Button
-              type="link"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => setModal({ open: true, editing: row })}
-            >
-              编辑
-            </Button>
-            <Popconfirm
-              title="删除该预算？"
-              description="仅删除预算设置，不影响历史账目。"
-              okText="删除"
-              cancelText="取消"
-              onConfirm={() => handleRemove(row.id)}
-            >
-              <Button type="link" size="small" danger icon={<DeleteOutlined />}>
-                删除
-              </Button>
-            </Popconfirm>
-          </Space>
-        ),
+        width: 158,
+        render: (_, row) => actions(row),
       },
     ];
-  }, [handleRemove]);
+  }, [actions]);
 
-  const handleMonthChange = useCallback((d: Dayjs | null) => {
-    if (d) {
-      setMonth(d.format('YYYY-MM'));
-      setModal({ open: false, editing: null });
-    }
-  }, []);
+  const handleMonthChange = useCallback(
+    (d: Dayjs | null) => {
+      if (d) {
+        setParams({ month: d.format('YYYY-MM') }, { replace: true });
+        setModal({ open: false, editing: null });
+      }
+    },
+    [setParams],
+  );
 
   const hasExpenseCategory = expenseCategories.length > 0;
   const openCreate = useCallback(() => setModal({ open: true, editing: null }), []);
 
   return (
     <div className="budgets">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="page-heading">
         <Title level={4} style={{ margin: 0 }}>
           预算管理
         </Title>
-        <Space>
+        <Space wrap className="page-tools">
           <DatePicker
             picker="month"
+            inputReadOnly
+            aria-label="预算月份"
             value={dayjs(`${month}-01`)}
             onChange={handleMonthChange}
             allowClear={false}
@@ -353,7 +357,7 @@ export function BudgetsPage() {
             type="primary"
             icon={<PlusOutlined />}
             onClick={openCreate}
-            disabled={!hasExpenseCategory}
+            disabled={!hasExpenseCategory || budgetsQ.isLoading || budgetsQ.isError}
             title={hasExpenseCategory ? '' : '尚未启用支出分类，无法新增预算'}
           >
             新增预算
@@ -361,7 +365,7 @@ export function BudgetsPage() {
         </Space>
       </div>
 
-      {!hasExpenseCategory && (
+      {!hasExpenseCategory && catsQ.isSuccess && (
         <Alert
           type="info"
           showIcon
@@ -371,28 +375,65 @@ export function BudgetsPage() {
         />
       )}
 
-      <Card>
-        <Table<BudgetRow>
-          rowKey="id"
-          loading={budgetsQ.isLoading || statusQ.isLoading}
-          columns={columns}
-          dataSource={rows}
-          pagination={false}
-          locale={{
-            emptyText:
-              rows.length === 0 && !(budgetsQ.isLoading || statusQ.isLoading) ? (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={
-                    hasExpenseCategory ? `当前月份（${month}）还没有设置预算` : '暂无数据'
-                  }
+      <Card className="records-panel">
+        {budgetsQ.isError || statusQ.isError || catsQ.isError ? (
+          <LoadError
+            retry={() => {
+              void budgetsQ.refetch();
+              void statusQ.refetch();
+              void catsQ.refetch();
+            }}
+          />
+        ) : compact ? (
+          <CompactRecords
+            loading={budgetsQ.isLoading || statusQ.isLoading}
+            empty={rows.length ? undefined : '该月还没有设置预算'}
+          >
+            {rows.map((row) => (
+              <RecordItem
+                key={row.id}
+                name={row.categoryName}
+                meta={`已支出 ¥ ${formatMoney(row.spent)}`}
+                value={
+                  <span style={{ color: usageColor(row.percentage) }}>
+                    {row.percentage.toFixed(1)}%<small>{usageLabel(row.percentage)}</small>
+                  </span>
+                }
+                actions={actions(row)}
+              >
+                <div>预算金额：¥ {formatMoney(row.amount)}</div>
+                <Progress
+                  percent={Math.min(100, row.percentage)}
+                  strokeColor={usageColor(row.percentage)}
+                  showInfo={false}
                 />
-              ) : undefined,
-          }}
-        />
+              </RecordItem>
+            ))}
+          </CompactRecords>
+        ) : (
+          <Table<BudgetRow>
+            rowKey="id"
+            loading={budgetsQ.isLoading || statusQ.isLoading}
+            columns={columns}
+            dataSource={rows}
+            pagination={false}
+            locale={{
+              emptyText:
+                rows.length === 0 && !(budgetsQ.isLoading || statusQ.isLoading) ? (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={
+                      hasExpenseCategory ? `当前月份（${month}）还没有设置预算` : '暂无数据'
+                    }
+                  />
+                ) : undefined,
+            }}
+          />
+        )}
       </Card>
 
       <BudgetModal
+        key={modal.editing?.id ?? 'new'}
         open={modal.open}
         month={month}
         editing={modal.editing}

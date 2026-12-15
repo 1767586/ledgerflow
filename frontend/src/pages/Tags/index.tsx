@@ -1,3 +1,7 @@
+import { TagOutlined } from '@ant-design/icons';
+import { CompactRecords, RecordItem } from '../../components/CompactRecords';
+import { LoadError } from '../../components/ResponsiveFields';
+import { useCompactList } from '../../hooks/useNarrow';
 import { useCallback, useMemo, useState } from 'react';
 import {
   App as AntApp,
@@ -33,16 +37,7 @@ interface TagModalProps {
 function TagModal({ open, editing, submitting, onCancel, onSubmit }: TagModalProps) {
   const [form] = Form.useForm<{ name: string }>();
 
-  const handleOpenChange = useCallback(
-    (visible: boolean) => {
-      if (visible) {
-        form.setFieldsValue(editing ? { name: editing.name } : { name: undefined });
-      } else {
-        form.resetFields();
-      }
-    },
-    [form, editing],
-  );
+  const initialValues = editing ? { name: editing.name } : { name: undefined };
 
   return (
     <Modal
@@ -53,10 +48,15 @@ function TagModal({ open, editing, submitting, onCancel, onSubmit }: TagModalPro
       confirmLoading={submitting}
       destroyOnClose
       onCancel={onCancel}
-      afterOpenChange={handleOpenChange}
       onOk={() => form.submit()}
     >
-      <Form<{ name: string }> form={form} layout="vertical" onFinish={onSubmit} preserve={false}>
+      <Form<{ name: string }>
+        initialValues={initialValues}
+        form={form}
+        layout="vertical"
+        onFinish={onSubmit}
+        clearOnDestroy
+      >
         <Form.Item
           name="name"
           label="标签名"
@@ -156,6 +156,36 @@ export function TagsPage() {
     [invalidate, message],
   );
 
+  const compact = useCompactList();
+  const actions = useCallback(
+    (row: Tag) => (
+      <Space size="small" wrap>
+        <Button
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => setModal({ open: true, editing: row })}
+        >
+          {row.enabled ? '重命名' : '改名启用'}
+        </Button>
+        <Button type="link" size="small" onClick={() => handleToggleEnabled(row)}>
+          {row.enabled ? '停用' : '启用'}
+        </Button>
+        <Popconfirm
+          title="删除该标签？"
+          description="被账目引用时将自动转为停用；未引用则彻底删除。"
+          okText="删除"
+          cancelText="取消"
+          onConfirm={() => handleRemove(row)}
+        >
+          <Button type="link" size="small" danger icon={<DeleteOutlined />}>
+            删除
+          </Button>
+        </Popconfirm>
+      </Space>
+    ),
+    [handleRemove, handleToggleEnabled],
+  );
   const columns = useMemo<ColumnsType<Tag>>(() => {
     return [
       {
@@ -179,47 +209,15 @@ export function TagsPage() {
       {
         title: '操作',
         key: 'action',
-        width: 210,
-        render: (_, row) => (
-          <Space size="small">
-            <Button
-              type="link"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => setModal({ open: true, editing: row })}
-            >
-              {row.enabled ? '重命名' : '改名启用'}
-            </Button>
-            <Button type="link" size="small" onClick={() => handleToggleEnabled(row)}>
-              {row.enabled ? '停用' : '启用'}
-            </Button>
-            <Popconfirm
-              title="删除该标签？"
-              description="被账目引用时将自动转为停用；未引用则彻底删除。"
-              okText="删除"
-              cancelText="取消"
-              onConfirm={() => handleRemove(row)}
-            >
-              <Button type="link" size="small" danger icon={<DeleteOutlined />}>
-                删除
-              </Button>
-            </Popconfirm>
-          </Space>
-        ),
+        width: 270,
+        render: (_, row) => actions(row),
       },
     ];
-  }, [handleRemove, handleToggleEnabled]);
+  }, [actions]);
 
   return (
     <div className="tags">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-        }}
-      >
+      <div className="page-heading">
         <Title level={4} style={{ margin: 0 }}>
           标签管理
         </Title>
@@ -232,23 +230,51 @@ export function TagsPage() {
         </Button>
       </div>
 
-      <Card>
-        <Table<Tag>
-          rowKey="id"
-          loading={tagsQ.isLoading}
-          columns={columns}
-          dataSource={tags}
-          pagination={false}
-          locale={{
-            emptyText:
-              tags.length === 0 && !tagsQ.isLoading
-                ? '还没有标签，点击右上角"新增标签"开始'
-                : undefined,
-          }}
-        />
+      <Card className="records-panel">
+        {tagsQ.isError ? (
+          <LoadError retry={tagsQ.refetch} />
+        ) : compact ? (
+          <CompactRecords
+            loading={tagsQ.isLoading}
+            empty={tags.length ? undefined : '还没有标签，点击“新增标签”开始'}
+          >
+            {tags.map((row) => (
+              <RecordItem
+                key={row.id}
+                lead={
+                  <span className="account-icon">
+                    <TagOutlined />
+                  </span>
+                }
+                name={row.name}
+                value={
+                  <AntTag color={row.enabled ? 'success' : 'default'}>
+                    {row.enabled ? '启用' : '已停用'}
+                  </AntTag>
+                }
+                actions={actions(row)}
+              />
+            ))}
+          </CompactRecords>
+        ) : (
+          <Table<Tag>
+            rowKey="id"
+            loading={tagsQ.isLoading}
+            columns={columns}
+            dataSource={tags}
+            pagination={false}
+            locale={{
+              emptyText:
+                tags.length === 0 && !tagsQ.isLoading
+                  ? '还没有标签，点击右上角"新增标签"开始'
+                  : undefined,
+            }}
+          />
+        )}
       </Card>
 
       <TagModal
+        key={modal.editing?.id ?? 'new'}
         open={modal.open}
         editing={modal.editing}
         submitting={submitting}

@@ -1,3 +1,7 @@
+import { CreditCardOutlined } from '@ant-design/icons';
+import { CompactRecords, RecordItem } from '../../components/CompactRecords';
+import { LoadError } from '../../components/ResponsiveFields';
+import { useCompactList } from '../../hooks/useNarrow';
 import { useCallback, useMemo, useState } from 'react';
 import {
   App as AntApp,
@@ -51,25 +55,14 @@ interface AccountModalProps {
 function AccountModal({ open, editing, submitting, onCancel, onSubmit }: AccountModalProps) {
   const [form] = Form.useForm<AccountFormValues>();
 
-  const handleOpenChange = useCallback(
-    (visible: boolean) => {
-      if (visible) {
-        form.setFieldsValue(
-          editing
-            ? {
-                name: editing.name,
-                type: editing.type,
-                initialBalance: Number(editing.initialBalance),
-                note: editing.note ?? undefined,
-              }
-            : { name: undefined, type: undefined, initialBalance: 0, note: undefined },
-        );
-      } else {
-        form.resetFields();
+  const initialValues = editing
+    ? {
+        name: editing.name,
+        type: editing.type,
+        initialBalance: Number(editing.initialBalance),
+        note: editing.note ?? undefined,
       }
-    },
-    [form, editing],
-  );
+    : { name: undefined, type: undefined, initialBalance: 0, note: undefined };
 
   return (
     <Modal
@@ -80,10 +73,15 @@ function AccountModal({ open, editing, submitting, onCancel, onSubmit }: Account
       confirmLoading={submitting}
       destroyOnClose
       onCancel={onCancel}
-      afterOpenChange={handleOpenChange}
       onOk={() => form.submit()}
     >
-      <Form<AccountFormValues> form={form} layout="vertical" onFinish={onSubmit} preserve={false}>
+      <Form<AccountFormValues>
+        initialValues={initialValues}
+        form={form}
+        layout="vertical"
+        onFinish={onSubmit}
+        clearOnDestroy
+      >
         <Form.Item
           name="name"
           label="账户名称"
@@ -108,6 +106,7 @@ function AccountModal({ open, editing, submitting, onCancel, onSubmit }: Account
           extra="初始余额 ≥ 0；账户可因记账出现负余额（展示为红色警示，不影响记账）"
         >
           <InputNumber
+            inputMode="decimal"
             style={{ width: '100%' }}
             min={0}
             max={9_999_999_999.99}
@@ -227,13 +226,55 @@ export function AccountsPage() {
     }
   }, [invalidate, message]);
 
+  const compact = useCompactList();
+  const actions = useCallback(
+    (row: Account) => (
+      <Space size="small" wrap>
+        <Button
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => setModal({ open: true, editing: row })}
+        >
+          编辑
+        </Button>
+        <Button
+          type="link"
+          size="small"
+          icon={<ReloadOutlined />}
+          onClick={() => handleRecalc(row)}
+        >
+          重算
+        </Button>
+        <Button type="link" size="small" onClick={() => handleToggleEnabled(row)} disabled={false}>
+          {row.enabled ? '停用' : '启用'}
+        </Button>
+        <Popconfirm
+          title="删除该账户？"
+          description={
+            row.enabled
+              ? '若已被账目引用将自动转为停用；未引用则彻底删除。'
+              : '未引用将彻底删除，被引用则保持停用。'
+          }
+          okText="删除"
+          cancelText="取消"
+          onConfirm={() => handleRemove(row)}
+        >
+          <Button type="link" size="small" danger icon={<DeleteOutlined />}>
+            删除
+          </Button>
+        </Popconfirm>
+      </Space>
+    ),
+    [handleRecalc, handleRemove, handleToggleEnabled],
+  );
   const columns = useMemo<ColumnsType<Account>>(() => {
     return [
       {
         title: '名称',
         dataIndex: 'name',
         key: 'name',
-        width: 160,
+        width: 136,
         ellipsis: true,
         render: (name: string, row) => (
           <Text strong={row.enabled} type={row.enabled ? undefined : 'secondary'}>
@@ -245,7 +286,7 @@ export function AccountsPage() {
         title: '类型',
         dataIndex: 'type',
         key: 'type',
-        width: 110,
+        width: 105,
         render: (type: AccountType) => <Tag>{ACCOUNT_TYPE_LABEL[type]}</Tag>,
       },
       {
@@ -265,7 +306,7 @@ export function AccountsPage() {
         render: (v: string) => {
           const negative = Number(v) < 0;
           return (
-            <Space size="small">
+            <Space size="small" wrap>
               {negative && (
                 <WarningOutlined
                   style={{ color: 'var(--color-finance-negative-balance)', fontSize: 14 }}
@@ -309,70 +350,19 @@ export function AccountsPage() {
       {
         title: '操作',
         key: 'action',
-        width: 240,
-        render: (_, row) => (
-          <Space size="small" wrap>
-            <Button
-              type="link"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => setModal({ open: true, editing: row })}
-            >
-              编辑
-            </Button>
-            <Button
-              type="link"
-              size="small"
-              icon={<ReloadOutlined />}
-              onClick={() => handleRecalc(row)}
-            >
-              重算
-            </Button>
-            <Button
-              type="link"
-              size="small"
-              onClick={() => handleToggleEnabled(row)}
-              disabled={false}
-            >
-              {row.enabled ? '停用' : '启用'}
-            </Button>
-            <Popconfirm
-              title="删除该账户？"
-              description={
-                row.enabled
-                  ? '若已被账目引用将自动转为停用；未引用则彻底删除。'
-                  : '未引用将彻底删除，被引用则保持停用。'
-              }
-              okText="删除"
-              cancelText="取消"
-              onConfirm={() => handleRemove(row)}
-            >
-              <Button type="link" size="small" danger icon={<DeleteOutlined />}>
-                删除
-              </Button>
-            </Popconfirm>
-          </Space>
-        ),
+        width: 256,
+        render: (_, row) => actions(row),
       },
     ];
-  }, [handleRecalc, handleRemove, handleToggleEnabled]);
+  }, [actions]);
 
   return (
     <div className="accounts">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="page-heading">
         <Title level={4} style={{ margin: 0 }}>
           账户管理
         </Title>
-        <Space>
+        <Space wrap className="page-tools">
           <Button icon={<ReloadOutlined />} onClick={handleRecalcAll}>
             全部重算余额
           </Button>
@@ -386,23 +376,60 @@ export function AccountsPage() {
         </Space>
       </div>
 
-      <Card>
-        <Table<Account>
-          rowKey="id"
-          loading={accountsQ.isLoading}
-          columns={columns}
-          dataSource={accounts}
-          pagination={false}
-          locale={{
-            emptyText:
-              accounts.length === 0 && !accountsQ.isLoading
-                ? '还没有账户，点击右上角"新增账户"开始'
-                : undefined,
-          }}
-        />
+      <Card className="records-panel">
+        {accountsQ.isError ? (
+          <LoadError retry={accountsQ.refetch} />
+        ) : compact ? (
+          <CompactRecords
+            loading={accountsQ.isLoading}
+            empty={accounts.length ? undefined : '还没有账户，点击“新增账户”开始'}
+          >
+            {accounts.map((row) => (
+              <RecordItem
+                key={row.id}
+                lead={
+                  <span className={`account-icon ${row.type}`}>
+                    <CreditCardOutlined />
+                  </span>
+                }
+                name={row.name}
+                meta={`${ACCOUNT_TYPE_LABEL[row.type]} · ${row.enabled ? '启用' : '已停用'}`}
+                value={
+                  <span className={Number(row.currentBalance) < 0 ? 'expense numeric' : 'numeric'}>
+                    ¥ {formatMoney(row.currentBalance)}
+                    {Number(row.currentBalance) < 0 && (
+                      <small>
+                        <WarningOutlined /> 已透支
+                      </small>
+                    )}
+                  </span>
+                }
+                actions={actions(row)}
+              >
+                <div>初始余额：¥ {formatMoney(row.initialBalance)}</div>
+                <div>备注：{row.note || '—'}</div>
+              </RecordItem>
+            ))}
+          </CompactRecords>
+        ) : (
+          <Table<Account>
+            rowKey="id"
+            loading={accountsQ.isLoading}
+            columns={columns}
+            dataSource={accounts}
+            pagination={false}
+            locale={{
+              emptyText:
+                accounts.length === 0 && !accountsQ.isLoading
+                  ? '还没有账户，点击右上角"新增账户"开始'
+                  : undefined,
+            }}
+          />
+        )}
       </Card>
 
       <AccountModal
+        key={modal.editing?.id ?? 'new'}
         open={modal.open}
         editing={modal.editing}
         submitting={submitting}

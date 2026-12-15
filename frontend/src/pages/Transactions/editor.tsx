@@ -1,3 +1,5 @@
+import { LoadError } from '../../components/ResponsiveFields';
+import { usePhone } from '../../hooks/useNarrow';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   App as AntApp,
@@ -11,6 +13,7 @@ import {
   Modal,
   Row,
   Select,
+  Radio,
   Space,
   Typography,
 } from 'antd';
@@ -44,6 +47,7 @@ const TEXT_AMOUNT_MAX = 9999999999.99;
 export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const phone = usePhone();
   const queryClient = useQueryClient();
   const { message } = AntApp.useApp();
   const [form] = Form.useForm<EditorForm>();
@@ -111,6 +115,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
     mutationFn: (payload: CreateAccountPayload) => accountApi.create(payload),
     onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      await queryClient.invalidateQueries({ queryKey: ['report', 'account-balances'] });
       form.setFieldsValue({ accountId: created.id });
       setAccountModalOpen(false);
       message.success(`账户「${created.name}」已创建`);
@@ -124,7 +129,10 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
       return transactionApi.create(payload);
     },
     onSuccess: async () => {
+      if (editingId != null)
+        queryClient.removeQueries({ queryKey: ['transaction', editingId], exact: true });
       await queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      await queryClient.invalidateQueries({ queryKey: ['budget-status'] });
       await queryClient.invalidateQueries({ queryKey: ['report'] });
       await queryClient.invalidateQueries({ queryKey: ['accounts'] });
       message.success(editingId != null ? '账目已更新' : '账目已保存');
@@ -157,11 +165,14 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
     );
   }
 
+  if (editingId != null && detailQ.isError)
+    return <LoadError label="账目详情" retry={detailQ.refetch} />;
   return (
     <div className="tx-editor">
       <Space style={{ marginBottom: 16 }}>
         <Button
           type="text"
+          aria-label="返回账目明细"
           icon={<ArrowLeftOutlined />}
           onClick={() => navigate('/transactions')}
         />
@@ -170,23 +181,47 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
         </Title>
       </Space>
 
-      <Card style={{ maxWidth: 720 }}>
+      <Card>
+        {(accountsQ.isError || categoriesQ.isError || tagsQ.isError) && (
+          <LoadError
+            label="表单选项"
+            retry={() => {
+              void accountsQ.refetch();
+              void categoriesQ.refetch();
+              void tagsQ.refetch();
+            }}
+          />
+        )}
+        {accountsQ.isSuccess && !accounts.length && (
+          <Button
+            block
+            type="dashed"
+            className="quick-account"
+            icon={<PlusOutlined />}
+            onClick={() => setAccountModalOpen(true)}
+          >
+            新建账户
+          </Button>
+        )}
         <Form<EditorForm>
           form={form}
           layout="vertical"
           requiredMark="optional"
           onFinish={onFinish}
           disabled={save.isPending}
+          scrollToFirstError={{ block: 'center' }}
         >
           <Form.Item
             label="收支类型"
             name="type"
             rules={[{ required: true, message: '请选择收支类型' }]}
           >
-            <Select
-              options={TRANSACTION_TYPE_OPTIONS}
-              onChange={(v: TransactionType) => handleTypeChange(v)}
-              style={{ maxWidth: 200 }}
+            <Radio.Group
+              optionType="button"
+              buttonStyle="solid"
+              className="tx-type"
+              options={[...TRANSACTION_TYPE_OPTIONS].reverse()}
+              onChange={(e) => handleTypeChange(e.target.value)}
             />
           </Form.Item>
 
@@ -198,6 +233,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
                 rules={[{ required: true, message: '请输入金额' }]}
               >
                 <InputNumber
+                  inputMode="decimal"
                   style={{ width: '100%' }}
                   prefix="¥"
                   min={0.01}
@@ -214,6 +250,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
                 rules={[{ required: true, message: '请选择日期' }]}
               >
                 <DatePicker
+                  inputReadOnly={phone}
                   style={{ width: '100%' }}
                   disabledDate={disabledDate}
                   allowClear={false}
@@ -277,6 +314,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
             <Select
               mode="multiple"
               maxTagCount="responsive"
+              maxCount={10}
               placeholder="选择标签"
               options={allTags.map((t) => ({ value: t.id, label: t.name }))}
             />
@@ -286,12 +324,12 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
             <Input.TextArea rows={3} maxLength={200} showCount placeholder="选填，最多 200 字" />
           </Form.Item>
 
-          <Space>
+          <div className="save-bar">
             <Button type="primary" htmlType="submit" loading={save.isPending}>
               {editingId != null ? '保存修改' : '保存账目'}
             </Button>
             <Button onClick={() => navigate('/transactions')}>取消</Button>
-          </Space>
+          </div>
         </Form>
       </Card>
 
@@ -367,11 +405,12 @@ function AccountQuickCreateModal({
           extra="账户当前余额 = 初始余额 + 后续有效收支之和"
         >
           <InputNumber
+            inputMode="decimal"
             style={{ width: '100%' }}
             prefix="¥"
             min={0}
             precision={2}
-            autoFocus={initialBalanceFocused}
+            autoFocus={initialBalanceFocused && !window.matchMedia('(pointer: coarse)').matches}
             onFocus={() => setInitialBalanceFocused(false)}
             placeholder="0.00"
           />
@@ -381,7 +420,7 @@ function AccountQuickCreateModal({
         </Form.Item>
       </Form>
       <Text type="secondary" style={{ fontSize: 12 }}>
-        仅用于账目表单下拉；完整账户管理在后续阶段提供。
+        创建后将自动选中此账户。
       </Text>
     </Modal>
   );

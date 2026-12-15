@@ -1,15 +1,7 @@
+import { RangeField } from '../../components/ResponsiveFields';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  App as AntApp,
-  Button,
-  Card,
-  DatePicker,
-  Space,
-  Table,
-  Typography,
-  Upload,
-} from 'antd';
+import { Alert, App as AntApp, Button, Card, Space, Table, Typography, Upload } from 'antd';
 import type { UploadRequestOption } from 'rc-upload/lib/interface';
 import { DownloadOutlined, FileExcelOutlined, UploadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -24,7 +16,7 @@ const { Title, Text, Paragraph } = Typography;
 const COLUMN_HINT = 'type,amount,date,account,category,tags,note';
 
 /**
- * 数据备份与迁移（导入 / 导出）页（阶段 5 P11）。
+ * 导入导出页（阶段 5 P11）。
  *
  * 能力（CSV）：
  *   - 模板下载：得到带表头的 CSV 模板（UTF-8 BOM，Excel 可直接打开）；
@@ -35,6 +27,7 @@ const COLUMN_HINT = 'type,amount,date,account,category,tags,note';
  */
 export function ImportExportPage() {
   const { message } = AntApp.useApp();
+  const client = useQueryClient();
 
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -90,6 +83,10 @@ export function ImportExportPage() {
       try {
         const res = await importExportApi.upload(file as File);
         setResult(res);
+        if (res.success > 0) {
+          for (const key of ['transactions', 'accounts', 'report', 'budget-status'])
+            void client.invalidateQueries({ queryKey: [key] });
+        }
         if (res.failed > 0) {
           message.warning(`导入完成：成功 ${res.success} 条，失败 ${res.failed} 条`);
         } else {
@@ -107,7 +104,7 @@ export function ImportExportPage() {
         uploadKey.current += 1;
       }
     },
-    [message],
+    [message, client],
   );
 
   const failureColumns = useMemo<ColumnsType<ImportFailure>>(
@@ -126,10 +123,10 @@ export function ImportExportPage() {
   return (
     <div className="io">
       <Title level={4} style={{ marginBottom: 16 }}>
-        数据备份与迁移（导入 / 导出）
+        导入导出
       </Title>
 
-      <Space direction="vertical" size={16} style={{ width: '100%', maxWidth: 720 }}>
+      <div className="io-grid">
         {/* 导出 */}
         <Card title="导出账目（CSV）">
           <Space direction="vertical" size={12} style={{ width: '100%' }}>
@@ -137,10 +134,10 @@ export function ImportExportPage() {
               将当前全部有效账目导出为 CSV（含 UTF-8 BOM，Excel
               可直接打开；与模板同列，可再次导入）。 可选日期区间，省略则导出全部。
             </Text>
-            <Space wrap>
-              <DatePicker.RangePicker
+            <div className="io-actions">
+              <RangeField
+                allowClear
                 value={range.from && range.to ? [dayjs(range.from), dayjs(range.to)] : null}
-                disabledDate={(d) => d.isAfter(dayjs(), 'day')}
                 onChange={handleRangeChange}
               />
               <Button
@@ -151,7 +148,7 @@ export function ImportExportPage() {
               >
                 导出 CSV
               </Button>
-            </Space>
+            </div>
           </Space>
         </Card>
 
@@ -220,7 +217,7 @@ export function ImportExportPage() {
                   <Text type="secondary">失败明细（行号为文件中的原始行，含表头行）：</Text>
                 </Paragraph>
                 <Table<ImportFailure>
-                  rowKey={(_, i) => String(i)}
+                  rowKey="row"
                   size="small"
                   columns={failureColumns}
                   dataSource={result.failures}
@@ -231,7 +228,7 @@ export function ImportExportPage() {
             )}
           </Card>
         )}
-      </Space>
+      </div>
     </div>
   );
 }
