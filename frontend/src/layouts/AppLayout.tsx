@@ -10,12 +10,17 @@ import {
   PlusOutlined,
   UserOutlined,
   LogoutOutlined,
+  MoonOutlined,
+  SunOutlined,
+  PieChartOutlined,
+  SwapOutlined,
 } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { App as AntApp } from 'antd';
 import { authApi } from '../api/auth';
 import { getBusinessMessage } from '../api/client';
 import { useAuthStore } from '../stores/auth.store';
+import { useThemeStore } from '../stores/theme.store';
 import { useMe } from '../hooks/useMe';
 
 const { Header, Sider, Content } = Layout;
@@ -48,6 +53,16 @@ const navItems = [
     label: <Link to="/reports">统计报表</Link>,
   },
   {
+    key: '/budgets',
+    icon: <PieChartOutlined />,
+    label: <Link to="/budgets">预算管理</Link>,
+  },
+  {
+    key: '/import-export',
+    icon: <SwapOutlined />,
+    label: <Link to="/import-export">导入导出</Link>,
+  },
+  {
     key: '/settings',
     icon: <SettingOutlined />,
     label: <Link to="/settings">系统设置</Link>,
@@ -66,9 +81,13 @@ export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const clearAuth = useAuthStore((s) => s.clear);
+  const theme = useThemeStore((s) => s.theme);
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const { message } = AntApp.useApp();
   const { data: me } = useMe();
   const [loggingOut, setLoggingOut] = useState(false);
+  // 阶段 4 响应式（最简折叠）：小屏 Sider 自动收成图标栏，可通过 antd 内置 trigger 展开
+  const [collapsed, setCollapsed] = useState(false);
 
   const selectedKey =
     navItems.find((item) => item.key !== '/' && location.pathname.startsWith(item.key))?.key ?? '/';
@@ -94,11 +113,22 @@ export function AppLayout() {
           <Typography.Title level={4} style={{ margin: 0 }}>
             LedgerFlow
           </Typography.Title>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          <Typography.Text
+            type="secondary"
+            style={{ fontSize: 12 }}
+            className="app-shell__subtitle"
+          >
             个人记账系统
           </Typography.Text>
         </Space>
         <Space size="middle">
+          <Button
+            type="text"
+            icon={theme === 'dark' ? <SunOutlined /> : <MoonOutlined />}
+            onClick={toggleTheme}
+            title={theme === 'dark' ? '切换到亮色' : '切换到暗色'}
+            aria-label={theme === 'dark' ? '切换到亮色' : '切换到暗色'}
+          />
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -135,7 +165,15 @@ export function AppLayout() {
       </Header>
 
       <Layout className="app-shell__body">
-        <Sider className="app-shell__sidebar" width="var(--sidebar-width)">
+        <Sider
+          className="app-shell__sidebar"
+          width="var(--sidebar-width)"
+          collapsedWidth={72}
+          breakpoint="lg"
+          collapsible
+          collapsed={collapsed}
+          onCollapse={setCollapsed}
+        >
           <Menu
             mode="inline"
             selectedKeys={[selectedKey]}

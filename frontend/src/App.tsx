@@ -1,7 +1,7 @@
-import { ConfigProvider, App as AntApp, Spin } from 'antd';
+import { ConfigProvider, App as AntApp, Spin, theme as antdTheme } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AppRouter } from './router';
 import { useThemeStore } from './stores/theme.store';
 import { useSessionBootstrap } from './hooks/useSessionBootstrap';
@@ -18,6 +18,57 @@ export function App() {
   const theme = useThemeStore((s) => s.theme);
   const sessionStatus = useSessionBootstrap();
 
+  // 阶段 4：把主题写到 <html data-theme>（index.html 首帧脚本已做初值，这里保持后续切换同步）
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  // 主题化令牌：亮/暗各自一组（暗色用亮阶主色，保证按钮/链接在深底可读）
+  const isDark = theme === 'dark';
+  const themeConfig = useMemo(
+    () =>
+      isDark
+        ? {
+            algorithm: antdTheme.darkAlgorithm,
+            token: {
+              colorPrimary: '#3B82F6',
+              colorLink: '#60A5FA',
+              colorSuccess: '#34D399',
+              colorError: '#FB7185',
+              colorWarning: '#FBBF24',
+              borderRadius: 8,
+              fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
+            },
+            components: {
+              Layout: {
+                headerBg: '#1E293B',
+                bodyBg: '#0F172A',
+                siderBg: '#1E293B',
+              },
+            },
+          }
+        : {
+            algorithm: antdTheme.defaultAlgorithm,
+            token: {
+              colorPrimary: '#0F172A',
+              colorLink: '#2563EB',
+              colorSuccess: '#059669',
+              colorError: '#E11D48',
+              colorWarning: '#D97706',
+              borderRadius: 8,
+              fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
+            },
+            components: {
+              Layout: {
+                headerBg: '#FFFFFF',
+                bodyBg: '#F8FAFC',
+                siderBg: '#FFFFFF',
+              },
+            },
+          },
+    [isDark],
+  );
+
   const queryClient = useMemo(
     () =>
       new QueryClient({
@@ -33,28 +84,7 @@ export function App() {
   );
 
   return (
-    <ConfigProvider
-      locale={zhCN}
-      theme={{
-        algorithm: theme === 'dark' ? undefined : undefined,
-        token: {
-          colorPrimary: '#0F172A',
-          colorLink: '#2563EB',
-          colorSuccess: '#059669',
-          colorError: '#E11D48',
-          colorWarning: '#D97706',
-          borderRadius: 8,
-          fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
-        },
-        components: {
-          Layout: {
-            headerBg: '#FFFFFF',
-            bodyBg: '#F8FAFC',
-            siderBg: '#FFFFFF',
-          },
-        },
-      }}
-    >
+    <ConfigProvider locale={zhCN} theme={themeConfig}>
       <AntApp>
         <QueryClientProvider client={queryClient}>
           {sessionStatus === 'loading' ? (

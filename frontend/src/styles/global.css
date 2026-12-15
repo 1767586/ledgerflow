@@ -124,3 +124,72 @@ h6 {
   margin: 0 0 var(--space-xs) 0;
   padding-left: var(--space-md);
 }
+/* ============================================================
+   Dashboard / 报表共用（阶段 3 + 阶段 4）
+   ============================================================ */
+.dashboard__header {
+  margin-bottom: var(--space-lg);
+}
+
+/* 仪表盘页头：左侧标题说明 + 右侧月份选择器（窄屏换行） */
+.dashboard__header--row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* 预算进度空状态浅色卡 */
+.dashboard-card--placeholder {
+  background-color: var(--color-surface-subtle);
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
+.dashboard-card {
+  height: 100%;
+}
+
+.dashboard-card__title {
+  font-weight: 600;
+  color: var(--color-on-surface);
+  margin-bottom: var(--space-md);
+}
+
+.dashboard-balances {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.dashboard-balance-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+/* ============================================================
+   响应式（阶段 4，最简折叠：REQUIREMENTS §11.1 ≤375px）
+   表格经 scroll.x 横向滚动；窄屏收紧留白、隐藏顶栏副标题。
+   ============================================================ */
+@media (max-width: 575px) {
+  .app-shell__main {
+    padding: var(--space-md);
+  }
+
+  .app-shell__topbar {
+    padding: 0 var(--space-md);
+  }
+
+  .app-shell__subtitle {
+    display: none;
+  }
+
+  /* 月份选择/筛选控件在窄屏完整换行，避免挤压 */
+  .dashboard__header--row {
+    align-items: stretch;
+  }
+}

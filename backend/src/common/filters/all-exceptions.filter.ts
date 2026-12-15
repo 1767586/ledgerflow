@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { MulterError } from 'multer';
 import { Request, Response } from 'express';
 import { BusinessCode, BusinessCodeValue } from '../response/api-response.dto';
 
@@ -23,7 +24,7 @@ interface ErrorBody {
  * 已知映射：
  * - HttpException → 沿用其 status，沿用 payload 中的 code/message；
  * - class-validator ValidationError → 40000 + details；
- * - Prisma 已知错误（P2002 唯一约束 / P2025 未找到）→ 40900 / 40400；
+ * - Prisma 已知错误（P2002 唯一约束 / P2025 未找到 / P2003 外键约束）→ 40900 / 40400 / 40900；
  * - 其他 → 50000 + 通用文案（**不暴露堆栈、SQL、env**）。
  */
 @Catch()
@@ -88,9 +89,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
           data: null,
         };
       }
+      if (exception.code === 'P2003') {
+        return {
+          code: BusinessCode.CONFLICT,
+          message: '存在关联数据，无法删除',
+          data: null,
+        };
+      }
     }
 
-    // 3. 兜底
+    // 3. multer 上传错误（大文件等）→ 400，而不是 500
+    if (exception instanceof MulterError) {
+      const message =
+        exception.code === 'LIMIT_FILE_SIZE' ? '文件超出大小限制（≤10MB）' : '文件上传失败';
+      return { code: BusinessCode.BAD_REQUEST, message, data: null };
+    }
+
+    // 4. 兜底
     return {
       code: BusinessCode.INTERNAL,
       message: '服务暂时不可用，请稍后重试',
@@ -104,6 +119,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
     if (businessCode === BusinessCode.NOT_FOUND) return HttpStatus.NOT_FOUND;
     if (businessCode === BusinessCode.CONFLICT) return HttpStatus.CONFLICT;
+    if (businessCode === BusinessCode.BAD_REQUEST) return HttpStatus.BAD_REQUEST;
     return HttpStatus.INTERNAL_SERVER_ERROR;
   }
 

@@ -1,79 +1,171 @@
 # LedgerFlow · 个人记账系统
 
-> 大学生课程作业 · 浏览器端单用户个人记账系统
-> 当前阶段：**基线初始化** —— 仅完成需求文档与设计稿入库，尚未编写任何业务代码。
+一个浏览器端个人记账系统：管账户、记流水、分收支、做预算、看报表。
+
+前后端分离，单仓库管理：后端 NestJS + Prisma + MySQL，前端 React + Vite + Ant Design + ECharts。
 
 ---
 
-## 一、项目状态
+## 功能
 
-| 阶段 | 状态 |
-| --- | --- |
-| 需求分析（REQUIREMENTS v1.2） | ✅ 已冻结 |
-| Stitch 设计稿导入 | ✅ 已入库（11 张页面 + 设计令牌） |
-| 仓库 / 提交基线 | ✅ 已初始化（当前提交：`chore: initialize project baseline`） |
-| 阶段 1 基础架构（前后端骨架 + Prisma + Swagger + /health） | ⏳ 未开始 |
-| 阶段 2 认证（管理员初始化 + JWT 双 Token） | ⏳ 未开始 |
-| 阶段 3 基础业务（账户/分类/标签/账目 CRUD） | ⏳ 未开始 |
-| 阶段 4 报表 + 前端联调（仪表盘 6 图 + 报表 + 列表 + 表单 + 主题 + 响应式） | ⏳ 未开始 |
-| 阶段 5 第二阶段占位（预算 / 导入导出） | ⏳ 未开始 |
+- **认证与安全**：JWT 双 Token（Access 1h 放内存，Refresh 7d 走 httpOnly Cookie）、bcrypt 哈希、登录失败锁定；首次启动自动初始化管理员并写入默认分类。
+- **账户管理**：现金 / 银行卡 / 信用卡 / 支付宝 / 微信 / 其他等账户类型，支持余额重算（单个 / 全部）。
+- **收支分类**：两级分类树，预置常用分类，支持增删改。
+- **标签**：自定义标签，账目可多选打标。
+- **账目流水**：收入 / 支出 / 转账三类账目的新增、编辑、删除（软删除）、筛选与分页；账户余额在事务中联动重算。
+- **预算**：按月份 / 分类设置预算，查看实时预算进度与超支提醒。
+- **报表统计**：仪表盘汇总、收支趋势、账户余额分布、分类占比、Top 分类、预算进度。
+- **导入导出**：账目 CSV 模板下载、批量导入与导出。
+- **接口文档**：Swagger 交互式文档（`/api/v1/docs`）。
 
-> 任何"已完成"的功能均不在当前阶段宣称；后续开发以此 README 状态为准。
-
-## 二、需求与设计基线
-
-- **需求文档**：[`REQUIREMENTS.md`](./REQUIREMENTS.md) —— v1.2 冻结基线，是后续设计与编码的唯一权威。任何与本文档冲突的实现需先回到该文档评审修订。
-- **设计提示词**：[`STITCH_PROMPT.md`](./STITCH_PROMPT.md) —— Stitch 阶段使用的页面功能与视觉方向描述。
-- **Stitch 设计稿**：[`stitch_/`](./stitch_) —— 11 张页面 HTML 与对应截图（`_1` ~ `_11`），以及统一的设计令牌 [`stitch_/sovereign_ledger/DESIGN.md`](./stitch_/sovereign_ledger/DESIGN.md)（颜色、字体、圆角、阴影、组件样式）。
-
-> **重要**：在动手写前端之前，请先阅读 `stitch_/sovereign_ledger/DESIGN.md`，了解配色、字体与组件约束；不要自行替换视觉风格。
-
-## 三、技术栈（按 REQUIREMENTS §2.2，阶段 1 起严格遵循）
+## 技术栈
 
 | 层 | 选型 |
 | --- | --- |
-| 前端 | React 18 + Vite + TypeScript + Ant Design 5 + ECharts 5 + Axios + TanStack Query + Zustand |
-| 后端 | NestJS 10 + TypeScript 5 + Prisma 5 + class-validator + @nestjs/swagger |
-| 数据库 | MySQL 8.x（`utf8mb4` / `utf8mb4_unicode_ci`） |
-| 认证 | JWT 双 Token（Access 1h 内存 / Refresh 7d httpOnly Cookie），bcrypt 哈希 |
-| Node | >= 20 LTS（见 `.nvmrc`） |
+| 前端 | React 18 · Vite 5 · TypeScript 5 · Ant Design 5 · ECharts 5 · TanStack Query · Zustand · Axios |
+| 后端 | NestJS 10 · TypeScript 5 · Prisma 5 · class-validator · @nestjs/swagger · Passport JWT |
+| 数据库 | MySQL 8.x（utf8mb4） |
+| 认证 | JWT 双 Token + Refresh Cookie（httpOnly / SameSite=Lax） |
+| 运行时 | Node.js >= 20（见 `.nvmrc`） |
 
-## 四、本地环境变量
-
-1. 复制模板： `cp .env.example .env` （Windows PowerShell：`Copy-Item .env.example .env`）。
-2. 将其中 `<SET_ME>` 占位符替换为本地真实值。**任何真实 `.env`、真实密码、真实 Token 不得提交到仓库。**
-3. 关键变量：
-   - `DATABASE_URL`：MySQL 连接串
-   - `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`：双 Token 签名密钥
-   - `ADMIN_USERNAME` / `ADMIN_PASSWORD`：管理员初始化（可后续通过 `npm run init:admin` 覆盖）
-   - `CORS_ORIGIN`：逗号分隔的具体来源列表；启用 `credentials: true` 后**不得使用 `*`**
-   - `VITE_API_BASE_URL`：前端访问后端的基地址
-
-## 五、当前仓库结构
+## 目录结构
 
 ```
-D:\jizhang
-├── .gitignore              # 已配置
-├── .nvmrc                  # Node 20
-├── .env.example            # 环境变量模板（占位符）
-├── README.md               # 当前文件
-├── REQUIREMENTS.md         # v1.2 冻结需求
-├── STITCH_PROMPT.md        # Stitch 设计提示词
-└── stitch_/                # Stitch 设计稿（原始资料，不动）
-    ├── sovereign_ledger/DESIGN.md
-    └── _1 ~ _11/{code.html, screen.png}
+.
+├── backend/                  # NestJS API 服务
+│   ├── prisma/
+│   │   ├── schema.prisma     # 数据模型
+│   │   └── migrations/       # 数据库迁移
+│   ├── scripts/              # init:admin / seed:categories
+│   ├── src/
+│   │   ├── common/           # 守卫、拦截器、异常过滤器、装饰器
+│   │   ├── health/           # 健康检查
+│   │   └── modules/          # auth / accounts / categories / tags
+│   │                         # transactions / reports / budgets / bootstrap
+│   └── .env.example
+├── frontend/                 # React + Vite 单页应用
+│   ├── src/
+│   │   ├── api/              # 接口封装
+│   │   ├── components/       # 通用组件与报表卡片
+│   │   ├── layouts/          # 应用外壳
+│   │   ├── pages/            # 登录 / 仪表盘 / 账目 / 账户 / 分类 /
+│   │   │                     # 标签 / 预算 / 报表 / 导入导出 / 设置
+│   │   ├── stores/           # 状态管理
+│   │   └── utils/
+│   └── .env.example
+├── .env.example              # 后端环境变量模板（也可复制到 backend/.env）
+├── REQUIREMENTS.md           # 需求基线文档
+└── STITCH_PROMPT.md          # 界面设计方向说明
 ```
 
-> 前端 / 后端工程目录（`frontend/`、`backend/`）将在阶段 1 创建。
+## 快速开始
 
-## 六、贡献与开发约定
+### 0. 准备
 
-- **需求基线不可改**：`REQUIREMENTS.md` 由需求分析阶段产出且已冻结 v1.2。任何范围、字段、接口契约的修改需先回到需求文档评审。
-- **小步、可回滚**：每完成一个子任务做一次提交，方便回退；禁止单次重写整个项目。
-- **不写假数据**：所有业务数据必须来自 REST 接口，不在前端硬编码。
-- **敏感信息**：真实密码、Token、数据库密码、密钥一律不进代码、日志、README 或提交。
-- **数据库操作**：禁止执行 `DROP` / `TRUNCATE` / 删除项目文件等破坏性操作。
+- Node.js >= 20
+- MySQL 8.x，建一个空库（默认名 `jizhang`，字符集 `utf8mb4`）：
 
-## 七、许可
+```sql
+CREATE DATABASE jizhang CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-课程作业项目，仅用于学习与答辩演示。
+### 1. 启动后端
+
+```bash
+cd backend
+npm install
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+```
+
+编辑 `backend/.env`，至少把下面几项换成自己的值：
+
+```dotenv
+DATABASE_URL=mysql://root:<你的密码>@localhost:3306/jizhang
+JWT_ACCESS_SECRET=<随机长字符串>
+JWT_REFRESH_SECRET=<另一段随机长字符串>
+ADMIN_USERNAME=<管理员账号>
+ADMIN_PASSWORD=<管理员密码>
+CORS_ORIGIN=http://localhost:5173
+```
+
+```bash
+npx prisma generate
+npx prisma migrate deploy   # 建表
+npm run start:dev           # 开发模式热重载，默认 http://localhost:3000
+```
+
+首次启动会自动创建管理员账号并写入默认分类（也可以手动执行 `npm run init:admin`、`npm run seed:categories`）。
+
+### 2. 启动前端
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev                 # http://localhost:5173
+```
+
+开发期前端把 `/api` 代理到 `VITE_API_PROXY_TARGET`（默认 `http://localhost:3000`），所以浏览器访问同源，Cookie 不受跨域影响。
+
+打开 <http://localhost:5173>，用 `.env` 里的管理员账号登录即可。
+
+### 访问地址
+
+| 地址 | 说明 |
+| --- | --- |
+| <http://localhost:5173> | 前端页面 |
+| <http://localhost:3000/api/v1> | 后端 API 前缀 |
+| <http://localhost:3000/api/v1/docs> | Swagger 接口文档 |
+| <http://localhost:3000/health> | 健康检查 |
+
+## 环境变量
+
+| 变量 | 说明 | 默认值 |
+| --- | --- | --- |
+| `NODE_ENV` | 运行环境 | `development` |
+| `PORT` | 后端端口 | `3000` |
+| `DATABASE_URL` | MySQL 连接串 | 必填 |
+| `JWT_ACCESS_SECRET` | Access Token 签名密钥 | 必填 |
+| `JWT_ACCESS_TTL` | Access Token 有效期 | `1h` |
+| `JWT_REFRESH_SECRET` | Refresh Token 签名密钥 | 必填 |
+| `JWT_REFRESH_TTL` | Refresh Token 有效期 | `7d` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 首次启动创建的管理员账号 | 必填 |
+| `CORS_ORIGIN` | 允许的前端来源，逗号分隔，禁止 `*` | `http://localhost:5173` |
+| `VITE_API_BASE_URL` | 前端请求基地址 | `/api/v1`（走 Vite 代理） |
+| `VITE_API_PROXY_TARGET` | 开发期代理目标 | `http://localhost:3000` |
+
+> 真实 `.env` 已在 `.gitignore` 中，不会被提交。仓库里只有占位符模板。
+
+## 常用脚本
+
+**后端**（`backend/`）
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run start:dev` | 开发模式启动 |
+| `npm run build` / `npm run start:prod` | 编译 / 运行生产构建 |
+| `npm run typecheck` / `npm run lint` | 类型检查 / ESLint |
+| `npm run prisma:migrate` | 开发环境迁移 |
+| `npm run prisma:studio` | Prisma Studio 查看数据 |
+| `npm run init:admin` | 按环境变量初始化管理员 |
+| `npm run seed:categories` | 写入默认分类（幂等） |
+
+**前端**（`frontend/`）
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 开发服务器 |
+| `npm run build` | 类型检查并构建到 `dist/` |
+| `npm run preview` | 预览构建产物 |
+| `npm run typecheck` / `npm run lint` | 类型检查 / ESLint |
+
+## 接口约定
+
+- 全局前缀 `/api/v1`（`/health` 除外），统一响应信封 `{ code, message, data }`。
+- 认证接口：`POST /auth/login`、`POST /auth/refresh`、`POST /auth/logout`、`GET /auth/me`、`POST /auth/password`。
+- 业务资源：`/accounts`、`/categories`、`/tags`、`/transactions`、`/budgets`、`/reports`。
+- 账目导入导出：`GET /transactions/template`、`POST /transactions/import`、`GET /transactions/export`。
+
+## 许可
+
+课程作业项目，仅用于学习与演示。

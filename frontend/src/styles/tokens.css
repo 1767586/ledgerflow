@@ -91,3 +91,49 @@
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-numeric: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
 }
+
+/* ============================================================
+   暗色主题（阶段 4）
+   业务组件一律引用上述 CSS 变量；切换 <html data-theme="dark">
+   即整站换肤，无需在组件内做条件渲染（ECharts 走 canvas 除外）。
+   色板基于 Slate 深色系，财务色改用亮阶以保证深底可读。
+   ============================================================ */
+[data-theme='dark'] {
+  /* ---------- 表面 / 边框 / 文字 ---------- */
+  --color-surface-canvas: #0f172a;
+  --color-surface-card: #1e293b;
+  --color-surface-subtle: #0b1220;
+  --color-surface-container: #2d3b52;
+  --color-surface-container-high: #34435c;
+
+  --color-border-subtle: #334155;
+  --color-border-strong: #475569;
+
+  --color-on-surface: #e2e8f0;
+  --color-on-surface-variant: #94a3b8;
+  --color-outline: #64748b;
+
+  /* ---------- 财务语义色（亮阶，深底可读） ---------- */
+  --color-finance-income: #34d399;
+  --color-finance-income-bg: #064e3b;
+  --color-finance-income-border: #065f46;
+  --color-finance-expense: #fb7185;
+  --color-finance-expense-bg: #4c0519;
+  --color-finance-expense-border: #881337;
+  --color-finance-warning: #fbbf24;
+  --color-finance-warning-bg: #451a03;
+  --color-finance-warning-border: #78350f;
+  --color-finance-negative-balance: #fda4af;
+
+  /* ---------- 次色 / 错误 ---------- */
+  --color-secondary: #60a5fa;
+  --color-secondary-container: #316bf3;
+  --color-tertiary: #34d399;
+  --color-error: #f87171;
+  --color-error-container: #450a0a;
+
+  /* ---------- 阴影：暗底上加深，维持分层可见 ---------- */
+  --shadow-tier-1: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
+  --shadow-tier-2: 0 4px 6px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
+  --shadow-tier-3: 0 20px 25px -5px rgba(0, 0, 0, 0.55), 0 8px 10px -6px rgba(0, 0, 0, 0.45);
+}

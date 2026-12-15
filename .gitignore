@@ -92,3 +92,8 @@ ehthumbs_vista.db
 uploads/
 public/uploads/
 tmp/
+# ============================================================
+# Local-only docs / editor settings
+# ============================================================
+*.docx
+.claude/settings.local.json
