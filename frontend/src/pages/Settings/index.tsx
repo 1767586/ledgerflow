@@ -1,10 +1,9 @@
+import { AppearanceControls } from '../../components/Appearance';
 import { useState } from 'react';
-import { App as AntApp, Button, Card, Form, Input, Segmented, Typography } from 'antd';
+import { App as AntApp, Button, Card, Form, Input, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../../api/auth';
 import { getBusinessMessage } from '../../api/client';
-import { useThemeStore } from '../../stores/theme.store';
-import type { ThemeName } from '../../stores/theme.store';
 import { useAuthStore } from '../../stores/auth.store';
 
 const { Title, Text } = Typography;
@@ -26,8 +25,6 @@ interface PasswordForm {
 export function SettingsPage() {
   const navigate = useNavigate();
   const { message } = AntApp.useApp();
-  const theme = useThemeStore((s) => s.theme);
-  const setTheme = useThemeStore((s) => s.setTheme);
   const clearAuth = useAuthStore((s) => s.clear);
   const [form] = Form.useForm<PasswordForm>();
   const [submitting, setSubmitting] = useState(false);
@@ -54,30 +51,8 @@ export function SettingsPage() {
 
       <div className="settings-grid">
         <Card title="外观">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 16,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <Text strong>主题</Text>
-              <div>
-                <Text type="secondary">切换后立即生效，刷新此标签页会保留当前主题。</Text>
-              </div>
-            </div>
-            <Segmented
-              value={theme}
-              onChange={(v) => setTheme(v as ThemeName)}
-              options={[
-                { label: '亮色', value: 'light' },
-                { label: '暗色', value: 'dark' },
-              ]}
-            />
-          </div>
+          <AppearanceControls />
+          <p className="lf-footnote">此标签页刷新后保留外观设置。</p>
         </Card>
 
         <Card title="修改登录密码">

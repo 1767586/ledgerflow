@@ -12,11 +12,9 @@ import {
   HomeOutlined,
   LogoutOutlined,
   MenuOutlined,
-  MoonOutlined,
   PieChartOutlined,
   PlusOutlined,
   SettingOutlined,
-  SunOutlined,
   SwapOutlined,
   TagsOutlined,
 } from '@ant-design/icons';
@@ -24,12 +22,12 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth';
 import { getBusinessMessage } from '../api/client';
 import { useAuthStore } from '../stores/auth.store';
-import { useThemeStore } from '../stores/theme.store';
+import { AppearanceButton } from '../components/Appearance';
 import { useMe } from '../hooks/useMe';
 import { usePhone, useTablet } from '../hooks/useNarrow';
 
 const daily = [
-  { path: '/', icon: <HomeOutlined />, label: '仪表盘', short: '首页' },
+  { path: '/', icon: <HomeOutlined />, label: '收支概览', short: '首页' },
   { path: '/transactions', icon: <FileTextOutlined />, label: '账目明细', short: '明细' },
   { path: '/reports', icon: <BarChartOutlined />, label: '统计报表', short: '报表' },
 ];
@@ -48,8 +46,6 @@ export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const clearAuth = useAuthStore((s) => s.clear);
-  const theme = useThemeStore((s) => s.theme);
-  const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const { message } = AntApp.useApp();
   const { data: me } = useMe();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -63,7 +59,6 @@ export function AppLayout() {
     : location.pathname;
   const editing = location.pathname.startsWith('/transactions/');
   const moreOpen = Boolean(location.state?.ledgerMore);
-  const themeLabel = theme === 'dark' ? '切换到亮色' : '切换到暗色';
   const user = me?.username || '当前用户';
 
   useEffect(() => {
@@ -93,7 +88,7 @@ export function AppLayout() {
   };
   const brand = (
     <Link to="/" className="lf-brand" aria-label="LedgerFlow 首页">
-      <img src="/favicon.svg" alt="" width={34} height={34} />
+      <img src="/favicon.svg" alt="" width={32} height={32} />
       {!compact && <span>LedgerFlow</span>}
     </Link>
   );
@@ -137,7 +132,7 @@ export function AppLayout() {
         <aside className="lf-rail">
           {brand}
           <nav aria-label="主导航">
-            {!compact && <div className="lf-group">我的账本</div>}
+            {!compact && <div className="lf-group">常用</div>}
             {daily.map(navItem)}
             <div className="lf-divider" />
             {!compact && <div className="lf-group">账本管理</div>}
@@ -185,14 +180,7 @@ export function AppLayout() {
                 记一笔
               </Button>
             )}
-            <Button
-              className="lf-icon"
-              type="text"
-              title={themeLabel}
-              aria-label={themeLabel}
-              onClick={toggleTheme}
-              icon={theme === 'dark' ? <SunOutlined /> : <MoonOutlined />}
-            />
+            <AppearanceButton />
             <Dropdown
               trigger={['click']}
               placement="bottomRight"
@@ -214,11 +202,16 @@ export function AppLayout() {
                 ],
               }}
             >
-              <Button type="text" className="lf-user" aria-label="用户菜单" loading={loggingOut}>
+              <Button
+                type="text"
+                className="lf-user"
+                aria-label="用户菜单"
+                title={user}
+                loading={loggingOut}
+              >
                 <Avatar size={32}>{user.slice(0, 1).toUpperCase()}</Avatar>
                 {!phone && (
                   <>
-                    <span className="lf-username">{user}</span>
                     <DownOutlined />
                   </>
                 )}
@@ -234,30 +227,31 @@ export function AppLayout() {
       </div>
       {phone && !editing && (
         <>
-          <nav className="lf-tabs" aria-label="底部导航">
-            {tab(daily[0])}
-            {tab(daily[1])}
-            <Link to="/transactions/new" className="lf-tab lf-tab-add">
+          <div className="lf-dock">
+            <nav className="lf-tabs" aria-label="底部导航">
+              {tab(daily[0])}
+              {tab(daily[1])}
+              {tab(daily[2])}
+              <button
+                type="button"
+                className="lf-tab"
+                aria-expanded={moreOpen}
+                aria-current={secondary.some((i) => i.path === selected) ? 'page' : undefined}
+                onClick={() =>
+                  navigate(
+                    { pathname: location.pathname, search: location.search, hash: location.hash },
+                    { state: { ledgerMore: true } },
+                  )
+                }
+              >
+                <MenuOutlined />
+                <span>更多</span>
+              </button>
+            </nav>
+            <Link to="/transactions/new" aria-label="记一笔" className="lf-fab lens">
               <PlusOutlined />
-              <span>记一笔</span>
             </Link>
-            {tab(daily[2])}
-            <button
-              type="button"
-              className="lf-tab"
-              aria-expanded={moreOpen}
-              aria-current={secondary.some((i) => i.path === selected) ? 'page' : undefined}
-              onClick={() =>
-                navigate(
-                  { pathname: location.pathname, search: location.search, hash: location.hash },
-                  { state: { ledgerMore: true } },
-                )
-              }
-            >
-              <MenuOutlined />
-              <span>更多</span>
-            </button>
-          </nav>
+          </div>
           <Drawer
             title="更多"
             placement="bottom"

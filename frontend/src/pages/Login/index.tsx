@@ -1,3 +1,4 @@
+import { AppearanceButton } from '../../components/Appearance';
 import { useState } from 'react';
 import { App, Button, Form, Input } from 'antd';
 import { ArrowRightOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
@@ -40,6 +41,9 @@ export function LoginPage() {
 
   return (
     <main className="lf-login">
+      <div className="login-pref">
+        <AppearanceButton />
+      </div>
       <section className="login-box" aria-labelledby="login-title">
         <div className="lf-brand">
           <img src="/favicon.svg" width="38" height="38" alt="" />

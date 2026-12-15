@@ -1,3 +1,4 @@
+import { EntryIcon } from '../../components/EntryIcon';
 import { CompactRecords, RecordItem } from '../../components/CompactRecords';
 import { RangeField, LoadError } from '../../components/ResponsiveFields';
 import { useCompactList } from '../../hooks/useNarrow';
@@ -18,8 +19,6 @@ import {
   Typography,
 } from 'antd';
 import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
   DeleteOutlined,
   EditOutlined,
   FilterOutlined,
@@ -300,7 +299,7 @@ export function TransactionsListPage() {
           >
             <Input
               aria-label="备注关键字"
-              placeholder="搜索备注"
+              placeholder="搜索账目备注"
               maxLength={200}
               allowClear
               value={keywordDraft}
@@ -308,7 +307,12 @@ export function TransactionsListPage() {
               onChange={(e) => setKeywordDraft(e.target.value)}
               onClear={() => applyFilters({ keyword: undefined })}
             />
-            <Button aria-label="搜索" htmlType="submit" icon={<SearchOutlined />} />
+            <Button
+              aria-label="搜索"
+              title="搜索备注"
+              htmlType="submit"
+              icon={<SearchOutlined />}
+            />
           </form>
           <Button
             icon={<FilterOutlined />}
@@ -325,6 +329,7 @@ export function TransactionsListPage() {
             className="tx-reset"
             icon={<ReloadOutlined />}
             aria-label="重置筛选"
+            title="清除筛选条件"
             onClick={resetFilters}
           >
             <span>重置</span>
@@ -447,11 +452,7 @@ export function TransactionsListPage() {
                 return (
                   <RecordItem
                     key={row.id}
-                    lead={
-                      <span className={`tx-symbol ${tone}`}>
-                        {income ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
-                      </span>
-                    }
+                    lead={<EntryIcon item={row} />}
                     name={row.categoryName}
                     meta={`${row.date} · ${row.accountName}`}
                     value={

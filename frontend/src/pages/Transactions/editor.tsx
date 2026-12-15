@@ -168,8 +168,8 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
   if (editingId != null && detailQ.isError)
     return <LoadError label="账目详情" retry={detailQ.refetch} />;
   return (
-    <div className="tx-editor">
-      <Space style={{ marginBottom: 16 }}>
+    <div className="tx-editor" data-ledger-type={type}>
+      <Space className="editor-heading" style={{ marginBottom: 16 }}>
         <Button
           type="text"
           aria-label="返回账目明细"
@@ -212,6 +212,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
           scrollToFirstError={{ block: 'center' }}
         >
           <Form.Item
+            className="tx-kind"
             label="收支类型"
             name="type"
             rules={[{ required: true, message: '请选择收支类型' }]}
@@ -228,6 +229,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
           <Row gutter={16}>
             <Col xs={24} md={12}>
               <Form.Item
+                className="tx-amount"
                 label="金额"
                 name="amount"
                 rules={[{ required: true, message: '请输入金额' }]}
@@ -235,7 +237,7 @@ export function TransactionEditorPage({ mode }: { mode: 'new' | 'edit' }) {
                 <InputNumber
                   inputMode="decimal"
                   style={{ width: '100%' }}
-                  prefix="¥"
+                  prefix={<span aria-hidden="true">¥</span>}
                   min={0.01}
                   max={TEXT_AMOUNT_MAX}
                   precision={2}

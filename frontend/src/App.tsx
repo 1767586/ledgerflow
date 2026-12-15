@@ -1,3 +1,4 @@
+import { useSurface } from './hooks/useSurface';
 import { useReduceMotion } from './hooks/useNarrow';
 import { ConfigProvider, App as AntApp, Spin, theme as antdTheme } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
@@ -19,41 +20,44 @@ export function App() {
   const theme = useThemeStore((s) => s.theme);
   const sessionStatus = useSessionBootstrap();
   const reduceMotion = useReduceMotion();
+  useSurface(reduceMotion);
 
   // 阶段 4：把主题写到 <html data-theme>（index.html 首帧脚本已做初值，这里保持后续切换同步）
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#151f32' : '#ffffff');
+      ?.setAttribute('content', theme === 'dark' ? '#101b29' : '#e6eff6');
   }, [theme]);
 
   const themeConfig = useMemo(() => {
     const dark = theme === 'dark';
-    const surface = dark ? '#151f32' : '#ffffff';
+    const surface = dark ? '#17212b' : '#ffffff';
     return {
       algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
       token: {
         motion: !reduceMotion,
-        colorPrimary: dark ? '#6496ff' : '#2854d5',
-        colorLink: dark ? '#99bbff' : '#244eca',
-        colorSuccess: dark ? '#3bd9ac' : '#058363',
-        colorError: dark ? '#ff8295' : '#cf374d',
-        colorWarning: dark ? '#ffc45b' : '#a66005',
+        colorPrimary: dark ? '#76bef6' : '#0666ac',
+        colorLink: dark ? '#91ccff' : '#075f9f',
+        colorSuccess: dark ? '#63dbb5' : '#087457',
+        colorError: dark ? '#ff9995' : '#bd3f42',
+        colorWarning: dark ? '#eec07a' : '#925611',
         colorBgContainer: surface,
         colorBgElevated: surface,
-        colorBgLayout: dark ? '#0c1423' : '#f5f7fb',
-        colorText: dark ? '#edf2ff' : '#152340',
-        colorTextSecondary: dark ? '#afbdd3' : '#596b85',
-        colorBorder: dark ? '#41516b' : '#d4ddea',
-        colorBorderSecondary: dark ? '#2a3850' : '#e2e8f2',
-        controlHeight: 38,
-        controlHeightLG: 46,
-        controlHeightSM: 30,
-        borderRadius: 9,
-        borderRadiusLG: 16,
-        fontFamily:
-          "Inter, Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif",
+        colorBgLayout: dark ? '#0b0f15' : '#edf2f6',
+        colorText: dark ? '#ecf3fa' : '#122030',
+        colorTextSecondary: dark ? '#acbdcd' : '#526477',
+        colorBorder: dark ? '#42576b' : '#c9d7e1',
+        colorBorderSecondary: dark ? '#2a3b4b' : '#e3eaf0',
+        colorTextPlaceholder: dark ? '#9eafbe' : '#64768a',
+        motionDurationMid: '0.2s',
+        motionDurationSlow: '0.22s',
+        controlHeight: 40,
+        controlHeightLG: 48,
+        controlHeightSM: 32,
+        borderRadius: 12,
+        borderRadiusLG: 20,
+        fontFamily: "'Noto Sans SC', 'Source Han Sans SC', sans-serif",
       },
       components: {
         Button: { primaryShadow: 'none', defaultShadow: 'none', fontWeight: 500 },
@@ -62,7 +66,7 @@ export function App() {
           headerBg: dark ? '#1d2a40' : '#f6f8fc',
           headerColor: dark ? '#c6d2eb' : '#566581',
           cellPaddingInline: 12,
-          cellPaddingBlock: 13,
+          cellPaddingBlock: 12,
         },
       },
     };

@@ -53,25 +53,42 @@
   display: flex;
   flex-direction: column;
 }
-.lf-record + .lf-record,
-.category-group + .category-group {
-  border-top: 1px solid var(--color-border-subtle);
+.lf-record,
+.category-group {
+  position: relative;
 }
+.lf-record + .lf-record::before,
+.category-group + .category-group::before {
+  content: '';
+  position: absolute;
+  height: 1px;
+  top: 0;
+  right: var(--record-pad);
+  left: var(--record-pad);
+  background: var(--color-border-subtle);
+}
+.lf-record.has-lead + .lf-record::before {
+  left: calc(var(--record-pad) + 48px);
+}
+.lf-records {
+  --record-pad: var(--sp-5);
+}
+
 .lf-record > summary {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 66px;
+  min-height: 68px;
   cursor: pointer;
   list-style: none;
-  padding: 13px 18px;
+  padding: var(--sp-3) var(--record-pad);
 }
 .lf-record > summary::-webkit-details-marker {
   display: none;
 }
 .lf-record[open] > summary {
-  background: var(--color-surface-subtle);
-  border-radius: 10px;
+  background: var(--inner-tint);
+  border-radius: 16px;
 }
 .lf-record > summary:active {
   background: var(--accent-soft);
@@ -80,7 +97,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--sp-1);
   min-width: 0;
   font-size: 15px;
   line-height: 1.5;
@@ -121,7 +138,7 @@
   gap: 6px;
   font-size: 14px;
   color: var(--color-on-surface-variant);
-  padding: 12px 18px 8px;
+  padding: var(--sp-3) var(--record-pad) var(--sp-2);
   overflow-wrap: anywhere;
 }
 .record-body .ant-tag {
@@ -149,7 +166,7 @@
 }
 .category-children > summary {
   color: var(--color-secondary);
-  padding: 13px 0;
+  padding: var(--sp-3) 0;
   cursor: pointer;
   font-size: 13px;
 }
@@ -191,13 +208,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: var(--sp-4);
 }
 .filter-bar,
 .filter-more:not([hidden]) {
   display: grid;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .filter-bar {
   grid-template-columns: 145px 156px minmax(0, 1fr) auto auto;
@@ -243,7 +260,7 @@
   flex: 1;
   display: grid;
   place-items: center;
-  height: 46px;
+  height: 48px;
   font-size: 15px;
 }
 .tx-editor .ant-input-number-affix-wrapper {
@@ -258,7 +275,7 @@
 }
 .save-bar {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-3);
   padding-top: 8px;
 }
 .save-bar .ant-btn {
@@ -272,7 +289,7 @@
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--sp-5);
   align-items: start;
 }
 .io-grid > .ant-card {
@@ -339,11 +356,11 @@
     max-width: 100%;
   }
   .lf-record > summary {
-    gap: 9px;
-    padding: 13px 14px;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--record-pad);
   }
   .lf-record .record-body {
-    padding: 10px 14px 6px;
+    padding: var(--sp-2) var(--record-pad) var(--sp-2);
   }
   .lf-record .record-actions:only-child {
     margin-top: -6px;
@@ -407,7 +424,7 @@
     font-size: 13px;
   }
   .tx-editor .ant-form-item {
-    margin-bottom: 18px;
+    margin-bottom: var(--sp-4);
   }
   .tx-editor .ant-form-item .ant-form-item-label {
     padding-bottom: 6px;
@@ -461,8 +478,8 @@
 }
 @media (max-width: 375px) {
   .lf-record > summary {
-    padding-inline: 11px;
-    gap: 7px;
+    padding-inline: var(--record-pad);
+    gap: var(--sp-2);
   }
   .record-value {
     font-size: 15px;
@@ -472,7 +489,7 @@
     font-size: 14px;
   }
   .record-lead > span {
-    width: 30px;
+    width: 32px;
     height: 32px;
   }
   .page-heading .page-tools {
@@ -490,5 +507,248 @@
   .compact-pagination {
     padding: 8px;
     gap: 4px;
+  }
+}
+/* Keep the table's reading plane continuous with the panel, including sticky cells. */
+.lf-main .records-panel {
+  --table-edge: var(--panel-radius);
+}
+.records-panel
+  .ant-table-wrapper
+  :is(
+    .ant-table,
+    .ant-table-thead > tr > th,
+    .ant-table-placeholder,
+    .ant-table-tbody > tr > td,
+    .ant-table-container
+  ) {
+  background: transparent;
+}
+.records-panel .ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--inner-tint);
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  font-weight: 500;
+}
+.records-panel .ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none;
+}
+.records-panel .ant-table-wrapper .ant-table-thead > tr:first-child > th:first-child {
+  border-start-start-radius: var(--table-edge);
+}
+.records-panel .ant-table-wrapper .ant-table-thead > tr:first-child > th:last-child {
+  border-start-end-radius: var(--table-edge);
+}
+.records-panel .ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+  background: var(--inner-tint);
+}
+.records-panel .ant-table-wrapper :is(td, th):first-child {
+  padding-inline-start: var(--sp-5);
+}
+.records-panel .ant-table-wrapper .ant-table-tbody > tr > td {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.records-panel .ant-tag,
+.record-body .ant-tag,
+.record-value .ant-tag {
+  border-color: transparent;
+  border-radius: 8px;
+}
+.records-panel .lf-record:last-child > summary {
+  border-end-end-radius: 20px;
+  border-end-start-radius: 20px;
+}
+.records-panel .lf-record[open] > summary {
+  border-radius: 16px;
+}
+.lf-record .record-main strong,
+.lf-record .record-value {
+  font-weight: 550;
+}
+.lf-record .record-body {
+  line-height: 1.58;
+}
+.lf-record .record-body .edit-recent {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.lf-main .tx-filters .ant-select-selector,
+.lf-main .tx-filters .ant-input-number,
+.lf-main .tx-filters .ant-input-affix-wrapper {
+  background-color: var(--paper);
+  border-color: var(--paper-edge);
+}
+.lf-main .tx-search .ant-btn.ant-btn-default {
+  border-radius: 0 16px 16px 0;
+  background-color: var(--paper);
+  box-shadow: none;
+}
+.lf-main .tx-search .ant-btn.ant-btn-default::before {
+  background: none;
+  border-inline-start: 1px solid var(--paper-edge);
+}
+.lf-main .tx-search .ant-input-affix-wrapper {
+  border-radius: 16px 0 0 16px;
+}
+.lf-main .ant-btn[aria-expanded='true']:not(:disabled) {
+  background-color: var(--accent-soft);
+  color: var(--color-secondary);
+}
+.tx-editor .editor-heading {
+  display: flex;
+  gap: 12px;
+}
+.editor-heading .ant-btn.ant-btn-icon-only {
+  border-radius: 50%;
+  background: var(--lens);
+  width: 44px;
+  height: 44px;
+}
+.tx-editor .tx-kind .ant-form-item-label {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.tx-editor .tx-type {
+  background: var(--inner-tint);
+  padding: var(--sp-1);
+  border-radius: 28px;
+}
+.tx-editor .tx-type .ant-radio-button-wrapper {
+  min-width: 0;
+  border-radius: 24px;
+  border: none;
+  color: var(--color-on-surface-variant);
+  background: transparent;
+  padding: 0 12px 1px;
+  height: 44px;
+  line-height: 44px;
+  box-shadow: none;
+}
+.tx-editor .tx-type .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked)::before {
+  display: none;
+}
+.tx-editor .tx-type .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  font-weight: 620;
+  background-color: var(--lens-idle);
+  box-shadow: var(--lens-shadow);
+  color: var(--color-finance-expense);
+}
+.tx-editor
+  .tx-type
+  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled)::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: inherit;
+  background: var(--rim);
+}
+.tx-editor[data-ledger-type='INCOME']
+  .tx-type
+  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  color: var(--color-finance-income);
+  --reflection: rgba(111, 206, 173, 0.24);
+}
+.tx-editor .tx-amount .ant-input-number-affix-wrapper {
+  padding: 0 16px;
+  display: flex;
+  align-items: baseline;
+  border-radius: 14px;
+}
+.tx-editor .tx-amount .ant-input-number-prefix {
+  font-size: 18px;
+  margin-right: 8px;
+  color: var(--color-on-surface-variant);
+}
+.tx-editor .tx-amount .ant-input-number .ant-input-number-input {
+  font-size: 26px;
+  line-height: 1.25;
+  height: 52px;
+  font-weight: 460;
+  letter-spacing: -0.025em;
+}
+.tx-editor .ant-form-item:has(#date) .ant-picker {
+  height: 54px;
+}
+.tx-editor .save-bar .ant-btn-primary:not(:disabled),
+.login-box .ant-btn-primary:not(:disabled),
+.settings .ant-btn-primary:not(:disabled) {
+  color: var(--color-secondary);
+  background-color: var(--accent-soft);
+}
+.tx-editor .save-bar .ant-btn-default:not(:disabled) {
+  box-shadow: none;
+  background-color: var(--inner-tint);
+}
+.io-grid .ant-upload-wrapper .ant-upload-drag {
+  border: 1px dashed var(--color-border-strong);
+  background: var(--inner-tint);
+  border-radius: 16px;
+}
+@media (max-width: 767px) {
+  .lf-records {
+    --record-pad: var(--sp-4);
+  }
+  .tx-editor .save-bar {
+    background: var(--paper-solid);
+    border: 0;
+    padding: var(--sp-3);
+    border-radius: 28px;
+    bottom: calc(var(--safe-bottom) + 8px);
+    margin-inline: -8px;
+    box-shadow: var(--floated);
+    gap: 8px;
+  }
+  .tx-editor .save-bar .ant-btn {
+    height: 48px;
+  }
+  .tx-editor .ant-form-item:has(#date) .ant-picker {
+    height: 48px;
+  }
+  .tx-editor .tx-amount .ant-input-number .ant-input-number-input {
+    height: 56px;
+    font-size: 30px;
+  }
+  .filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 48px;
+  }
+  .lf-main .tx-search .ant-btn-icon-only {
+    width: 48px;
+  }
+  .lf-main .tx-filters .filter-bar > .ant-btn.ant-btn-icon-only,
+  .filter-bar > .ant-btn.tx-reset,
+  .filter-bar .ant-btn[aria-controls] {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+  }
+  .lf-main .tx-filters .filter-bar > .ant-btn.tx-reset > span:not(.ant-btn-icon) {
+    display: none;
+  }
+  .lf-record .record-value {
+    max-width: 48%;
+  }
+}
+@media (max-width: 375px) {
+  .lf-records {
+    --record-pad: var(--sp-3);
+  }
+  .lf-record.has-lead + .lf-record::before {
+    left: calc(var(--record-pad) + 40px);
+  }
+  .lf-record .record-lead > span {
+    width: 32px;
+    height: 32px;
+  }
+  .recent-entries .lf-records .lf-record > summary {
+    gap: var(--sp-2);
+  }
+  .recent-entries .lf-records .lf-record.has-lead + .lf-record::before {
+    left: 40px;
   }
 }

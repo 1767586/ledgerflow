@@ -18,7 +18,7 @@ export function ReportsPage() {
       ? { from: custom[0].format('YYYY-MM-DD'), to: custom[1].format('YYYY-MM-DD') }
       : presetToRange(preset);
   return (
-    <div className="dashboard">
+    <div className="dashboard reports-page">
       <div className="page-heading">
         <h1>统计报表</h1>
         <Button

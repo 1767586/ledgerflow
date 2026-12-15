@@ -1,8 +1,12 @@
 @import './tokens.css';
+@import './materials.css';
 @import './overview.css';
 @import './records.css';
+@import './mobile.css';
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 html,
@@ -10,13 +14,33 @@ body,
 #root {
   margin: 0;
   min-height: 100%;
-  background: var(--color-surface-canvas);
   color: var(--color-on-surface);
   font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 html {
-  scroll-padding-block: calc(82px + var(--safe-top)) calc(92px + var(--safe-bottom));
+  scroll-padding-block: calc(16px + var(--safe-top)) calc(100px + var(--safe-bottom));
+  overscroll-behavior-y: contain;
+  background-color: var(--color-surface-canvas);
+}
+body {
+  isolation: isolate;
+}
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+body::before {
+  background: var(--sky);
+}
+body::after {
+  background-image: var(--grain);
+  opacity: 0.018;
 }
 button,
 input,
@@ -24,23 +48,37 @@ textarea,
 select {
   font: inherit;
 }
-a,
 button,
 summary,
-input,
-select,
-textarea,
+a,
+.ant-picker,
 .ant-select,
-.ant-picker {
+.ant-segmented-item {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-:where(button, a, input, textarea, summary, select, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-secondary);
-  outline-offset: 2px;
+button,
+summary,
+.lf-link,
+.lens,
+.lf-tab,
+.ant-segmented-item {
+  user-select: none;
+  -webkit-user-select: none;
 }
+input,
+textarea,
 .numeric,
-.tabular,
-.ant-input-number-input {
+.record-main,
+.record-body {
+  user-select: text;
+  -webkit-user-select: text;
+}
+:where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+:where(.numeric, .tabular, .ant-input-number-input, .ant-statistic-content) {
   font-family: var(--font-numeric);
   font-variant-numeric: tabular-nums;
 }
@@ -55,101 +93,100 @@ textarea,
 }
 .lf-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
   min-height: 100dvh;
 }
 .lf-shell.is-compact {
-  grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+  grid-template-columns: var(--rail-folded) minmax(0, 1fr);
 }
 .lf-rail {
   position: sticky;
   top: 0;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  height: 100vh;
-  height: 100dvh;
+  gap: var(--sp-6);
+  padding: var(--safe-top) var(--sp-4) max(var(--sp-5), var(--safe-bottom))
+    max(var(--sp-4), var(--safe-left));
   overflow-y: auto;
-  padding: var(--safe-top) 16px max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
-  background: var(--color-surface-card);
-  border-right: 1px solid var(--color-border-subtle);
+  overscroll-behavior: contain;
+  background-color: var(--rail-fog);
+  border: 0;
+  border-right: 1px solid var(--paper-edge);
+  box-shadow: none;
 }
 .lf-brand,
 a.lf-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-2);
   color: var(--color-on-surface);
-  font-family: Inter, Arial, sans-serif;
-  font-size: 21px;
-  font-weight: 750;
+  font: 670 20px/1.15 var(--font-body);
   letter-spacing: -0.8px;
   white-space: nowrap;
 }
 .lf-rail .lf-brand {
   min-height: var(--topbar-height);
-  padding-inline: 10px;
+  padding-inline: var(--sp-3);
 }
 .lf-brand img {
   display: block;
 }
 .lf-group {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--icon-muted);
-  padding: 4px 14px 9px;
+  padding: 0 var(--sp-4) var(--sp-2);
 }
 .lf-link,
 a.lf-link {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 14px;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4) 1px;
   width: 100%;
-  min-height: 45px;
+  min-height: 44px;
   border: 0;
   background: none;
-  border-radius: 10px;
+  border-radius: 24px;
   color: var(--color-on-surface-variant);
   font-weight: 500;
   font-size: 14px;
   cursor: pointer;
-  transition:
-    background-color 0.16s,
-    color 0.16s;
 }
 .lf-link + .lf-link {
-  margin-top: 4px;
+  margin-top: var(--sp-1);
 }
 .lf-link .anticon {
   font-size: 18px;
+  width: 20px;
+  justify-content: center;
 }
 .lf-divider {
-  height: 1px;
-  margin: 20px 9px;
-  background: var(--color-border-subtle);
+  margin-block: var(--sp-6);
 }
 .lf-link:hover,
 .lf-link:focus-visible {
-  background: var(--color-surface-subtle);
+  background-color: var(--inner-tint);
   color: var(--color-on-surface);
 }
-.lf-link[aria-current] {
-  background: var(--accent-soft);
+.lf-rail .lf-link[aria-current] .anticon {
   color: var(--color-secondary);
-  font-weight: 650;
+}
+.lf-rail a.lf-link[aria-current] {
+  font-weight: 630;
 }
 .lf-rail-end {
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--color-border-subtle);
 }
 .lf-rail-end button.lf-link {
   font-size: 13px;
   color: var(--icon-muted);
 }
 .is-compact .lf-rail {
-  padding-inline: 10px;
+  padding-inline: var(--sp-3);
 }
 .is-compact :is(.lf-link, .lf-brand) {
   padding: 0;
@@ -162,60 +199,61 @@ a.lf-link {
 .lf-main > * {
   min-width: 0;
 }
+.lf-content {
+  width: 100%;
+  max-width: 1536px;
+  justify-self: center;
+  padding-inline: max(var(--sp-8), var(--safe-left)) max(var(--sp-8), var(--safe-right));
+}
 .lf-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp-2);
   min-height: calc(var(--topbar-height) + var(--safe-top));
-  padding: var(--safe-top) max(30px, var(--safe-right)) 0 max(30px, var(--safe-left));
-  background: var(--color-surface-card);
-  border-bottom: 1px solid var(--color-border-subtle);
+  padding-top: var(--safe-top);
 }
 .lf-today,
 .lf-actions {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: var(--sp-3);
 }
 .lf-today {
   font-size: 14px;
   color: var(--color-on-surface-variant);
+  font-weight: 500;
 }
 .lf-today .anticon {
-  font-size: 17px;
+  font-size: 16px;
 }
-.lf-bar .ant-btn-primary {
-  padding-inline: 20px;
-}
-.lf-bar .ant-btn.lf-icon {
+.lf-icon {
+  flex: none;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
   width: 40px;
   height: 40px;
+  padding: 0;
   font-size: 18px;
 }
 .lf-bar .ant-btn.lf-user {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--sp-2);
   height: 44px;
-  padding-inline: 5px;
+  padding: 0 var(--sp-2) 0 var(--sp-1);
+  border-radius: 24px;
 }
 .lf-user .ant-avatar {
-  background: var(--accent-soft);
+  background: var(--inner-tint);
   color: var(--color-secondary);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
 }
-.lf-username {
-  max-width: 120px;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
 .lf-user .anticon-down {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--icon-muted);
 }
 .ant-dropdown {
@@ -223,25 +261,19 @@ a.lf-link {
   overflow-wrap: anywhere;
 }
 .lf-main {
-  max-width: 1550px;
-  margin: 0 auto;
-  padding: 26px max(30px, var(--safe-right)) calc(32px + var(--safe-bottom))
-    max(30px, var(--safe-left));
-}
-.lf-main .ant-card {
-  box-shadow: var(--shadow-tier-1);
+  padding: var(--sp-3) 0 calc(var(--sp-8) + var(--safe-bottom));
 }
 .page-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
-  margin: 0 0 20px;
+  margin: 0 0 var(--sp-5);
 }
 .lf-main h1,
 .lf-main h4.ant-typography {
-  font: 650 25px/1.4 var(--font-headline);
+  font: 670 28px/1.35 var(--font-headline);
   color: var(--color-on-surface);
   margin: 0;
   overflow-wrap: anywhere;
@@ -252,9 +284,7 @@ a.lf-link {
   font-weight: 650;
   margin: 0;
 }
-.lf-main .ant-space-item,
-.lf-main .ant-col,
-.lf-main .ant-card-body,
+.lf-main :is(.ant-space-item, .ant-col, .ant-card-body),
 .ant-form-item-control-input-content,
 .ant-modal-body {
   min-width: 0;
@@ -277,7 +307,12 @@ a.lf-link {
   max-width: min(350px, calc(100vw - 24px));
 }
 .ant-message .ant-message-notice {
-  padding-inline: 12px;
+  padding-inline: var(--sp-3);
+}
+.ant-modal-wrap,
+.ant-drawer-body,
+.rc-virtual-list-holder {
+  overscroll-behavior: contain;
 }
 .ant-form-item-explain,
 .ant-form-item-extra {
@@ -291,28 +326,26 @@ a.lf-link {
 .lf-login {
   display: grid;
   place-items: center;
-  min-height: 100vh;
   min-height: 100dvh;
-  padding: calc(24px + var(--safe-top)) max(18px, var(--safe-right)) calc(24px + var(--safe-bottom))
-    max(18px, var(--safe-left));
+  padding: calc(var(--sp-6) + var(--safe-top)) max(var(--sp-5), var(--safe-right))
+    calc(var(--sp-6) + var(--safe-bottom)) max(var(--sp-5), var(--safe-left));
   grid-template-columns: minmax(0, 1fr);
-  background: var(--color-surface-canvas);
 }
 .login-box {
-  width: min(422px, 100%);
-  border-radius: 22px;
-  padding: 36px 40px 22px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-border-subtle);
-  box-shadow: 0 12px 44px rgba(17, 44, 94, 0.07);
+  width: min(440px, 100%);
+  border-radius: 28px;
+  padding: var(--sp-10) var(--sp-10) var(--sp-6);
+  box-shadow: var(--floated);
 }
 .login-box h1 {
-  font-size: 24px;
-  margin: 30px 0 22px;
+  font-size: 26px;
+  line-height: 1.4;
+  font-weight: 650;
+  margin: var(--sp-8) 0 var(--sp-6);
 }
 .login-box .ant-input-prefix {
   color: var(--icon-muted);
-  margin-inline-end: 10px;
+  margin-inline-end: var(--sp-3);
 }
 .login-box .ant-form-item-label label {
   font-weight: 500;
@@ -321,19 +354,19 @@ a.lf-link {
   height: 48px;
 }
 .login-help {
-  margin-top: 14px;
+  margin-top: var(--sp-4);
   line-height: 1.8;
   color: var(--color-on-surface-variant);
   font-size: 13px;
 }
 .login-help summary {
-  padding: 10px 0;
+  padding: var(--sp-3) 0;
   cursor: pointer;
 }
 .lf-dates {
   display: grid;
-  gap: 14px;
-  padding: 10px 0;
+  gap: var(--sp-4);
+  padding: var(--sp-3) 0;
 }
 .lf-dates input {
   box-sizing: border-box;
@@ -341,309 +374,237 @@ a.lf-link {
   width: 100%;
   min-width: 0;
   min-height: 48px;
-  padding: 8px;
-  margin-top: 4px;
+  font-size: 16px;
+  padding: var(--sp-2);
+  margin-top: var(--sp-1);
   color: var(--color-on-surface);
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 9px;
+  background: var(--inner-tint);
+  border: 1px solid transparent;
+  border-radius: 12px;
 }
 .lf-dates span {
   color: var(--color-error);
 }
 @media (max-width: 1199px) {
-  .lf-main,
-  .lf-bar {
-    padding-inline: max(20px, var(--safe-left)) max(20px, var(--safe-right));
+  .lf-content {
+    padding-inline: max(var(--sp-5), var(--safe-left)) max(var(--sp-5), var(--safe-right));
   }
 }
 @media (max-width: 767px) {
   .lf-shell {
     display: block;
-    --topbar-height: 56px;
+    --topbar-height: 64px;
   }
-  .lf-bar,
-  .lf-main {
-    padding-inline: max(16px, var(--safe-left)) max(16px, var(--safe-right));
+  .lf-content {
+    padding-inline: max(var(--sp-4), var(--safe-left)) max(var(--sp-4), var(--safe-right));
   }
   .lf-bar .lf-brand {
-    font-size: 19px;
-    gap: 8px;
+    font-size: 18px;
   }
   .lf-bar .lf-brand img {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
   .lf-bar .lf-actions {
-    gap: 0;
+    gap: var(--sp-1);
   }
-  .lf-bar .ant-btn.lf-icon,
+  .lf-bar .lf-icon,
   .lf-bar .ant-btn.lf-user {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
     justify-content: center;
     padding: 0;
   }
+  .lf-bar .ant-btn.lf-user {
+    margin-inline-end: -4px;
+  }
   .lf-main {
-    padding-top: 18px;
-    padding-bottom: calc(var(--mobile-nav-height) + var(--safe-bottom) + 22px);
+    padding-top: var(--sp-2);
+    padding-bottom: calc(var(--mobile-nav-height) + var(--safe-bottom) + var(--sp-6));
   }
   .is-editor .lf-main {
-    padding-bottom: calc(var(--safe-bottom) + 18px);
+    padding-bottom: calc(var(--safe-bottom) + var(--sp-4));
   }
   .lf-main h1,
   .lf-main h4.ant-typography {
-    font-size: 22px;
+    font-size: 24px;
   }
   .page-heading {
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-4);
   }
-  .lf-tabs {
+  .lf-dock {
     position: fixed;
-    bottom: 0;
-    inset-inline: 0;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    min-height: calc(var(--mobile-nav-height) + var(--safe-bottom));
-    padding: 3px var(--safe-right) var(--safe-bottom) var(--safe-left);
-    background: var(--color-surface-card);
-    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
     z-index: 25;
-    box-shadow: 0 -4px 18px #10264d08;
+    left: max(var(--sp-4), var(--safe-left));
+    right: max(var(--sp-4), var(--safe-right));
+    margin: auto;
+    max-width: 520px;
+    bottom: calc(var(--sp-3) + var(--safe-bottom));
+    pointer-events: none;
+  }
+  .lf-dock > * {
+    pointer-events: auto;
+  }
+  .lf-dock .lf-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex: 1;
+    min-width: 0;
+    padding: var(--sp-1);
+    border-radius: 36px;
+    box-shadow: var(--floated);
+    background-color: color-mix(in srgb, var(--lens) 54%, var(--paper-solid));
   }
   .lf-tab,
   a.lf-tab {
-    border: none;
-    background: none;
+    position: relative;
+    border: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     justify-content: center;
     align-items: center;
-    min-height: 62px;
+    min-height: 54px;
     min-width: 0;
-    padding: 0 1px;
+    padding: 0 2px;
+    background: transparent;
     font-size: 12px;
+    font-weight: 500;
     line-height: 1.25;
+    border-radius: 28px;
     color: var(--color-on-surface-variant);
     cursor: pointer;
   }
   .lf-tab .anticon {
-    display: grid;
-    place-items: center;
-    width: min(54px, 96%);
-    height: 30px;
-    border-radius: 18px;
     font-size: 20px;
   }
   .lf-tab[aria-current],
   .lf-tab[aria-expanded='true'] {
     color: var(--color-secondary);
+    background-color: var(--inner-tint);
     font-weight: 650;
   }
-  .lf-tab[aria-current] .anticon,
-  .lf-tab:active .anticon {
-    background: var(--accent-soft);
-  }
-  .lf-tab-add .anticon {
-    width: 46px;
-    height: 36px;
-    border-radius: 13px;
-    margin-top: -6px;
-    color: #fff;
-    background: var(--accent-fill);
-  }
-  .lf-tab-add:active .anticon {
-    background: var(--hero);
-  }
-  .lf-more .ant-drawer-content-wrapper {
-    max-height: calc(100dvh - var(--safe-top) - 8px);
-  }
-  .lf-more .ant-drawer-content {
-    border-radius: 22px 22px 0 0;
-  }
-  .lf-more .ant-drawer-header {
-    padding: 8px 14px;
-  }
-  .lf-more .ant-drawer-header-title {
-    flex-direction: row-reverse;
-  }
-  .lf-more .ant-drawer-close {
-    margin: 0;
-    width: 48px;
-    height: 48px;
-  }
-  .lf-more .ant-drawer-body {
-    padding: 16px max(16px, var(--safe-right)) calc(20px + var(--safe-bottom))
-      max(16px, var(--safe-left));
-  }
-  .lf-more-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .lf-more-grid .lf-link {
-    padding: 12px 2px;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    font-size: 13px;
-    background: var(--color-surface-subtle);
-  }
-  .lf-more-grid .lf-link[aria-current] {
-    background: var(--accent-soft);
-  }
-  .lf-more-grid .anticon {
-    font-size: 22px;
-    color: var(--color-secondary);
-  }
-  .lf-main .ant-card .ant-card-body {
-    padding: 16px;
-  }
-  .lf-main .ant-card-head {
-    min-height: 52px;
-    padding-inline: 16px;
-  }
-  .ant-app .ant-btn,
-  .ant-modal .ant-btn,
-  .ant-popover .ant-btn {
-    min-height: 46px;
-    white-space: normal;
-  }
-  .ant-app .ant-btn-icon-only,
-  .ant-modal .ant-btn-icon-only {
-    min-width: 46px;
-  }
-  .ant-app .ant-select-single,
-  .ant-modal .ant-select-single,
-  .ant-app .ant-picker,
-  .ant-modal .ant-picker {
-    height: 46px;
-    max-width: 100%;
-  }
-  .ant-select-dropdown .ant-select-item,
-  .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
-    min-height: 46px;
-    display: flex;
-    align-items: center;
-  }
-  .ant-select-dropdown .ant-select-item-option-content {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  .ant-select-dropdown {
-    max-width: calc(100vw - 20px);
-  }
-  .ant-select .ant-select-clear {
-    opacity: 1;
-    width: 26px;
-    height: 36px;
+  .lf-dock .lf-fab {
     display: grid;
     place-items: center;
-    top: 50%;
-    margin-top: -18px;
-    inset-inline-end: 5px;
+    width: 60px;
+    height: 60px;
+    color: var(--color-secondary);
+    font-size: 25px;
+    box-shadow: var(--floated);
+    background-color: color-mix(in srgb, var(--lens) 50%, var(--paper-solid));
   }
-  .ant-select.ant-select-multiple .ant-select-selector {
-    min-height: 46px;
+  .lf-tabs,
+  .lf-dock .lf-fab {
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
   }
-  .ant-input-number .ant-input-number-input {
-    height: 44px;
-    font-size: 16px;
-  }
-  .ant-app .ant-input-affix-wrapper:not(.ant-input-textarea-affix-wrapper),
-  .ant-modal .ant-input-affix-wrapper:not(.ant-input-textarea-affix-wrapper),
-  .ant-form input.ant-input:not(.ant-input-affix-wrapper input) {
-    min-height: 46px;
-  }
-  .ant-form .ant-input,
-  .ant-form .ant-picker .ant-picker-input input,
-  .ant-modal input {
-    font-size: 16px;
-  }
-  .ant-modal-root .ant-modal {
-    top: max(10px, var(--safe-top));
+  .lf-login .login-box {
     margin: auto;
-    max-width: calc(100vw - max(24px, var(--safe-left) + var(--safe-right)));
-    padding-bottom: calc(16px + var(--safe-bottom));
-  }
-  .ant-modal-root .ant-modal .ant-modal-content {
-    padding: 20px 18px;
-  }
-  .ant-modal-root .ant-modal .ant-modal-close {
-    top: 8px;
-    inset-inline-end: 8px;
-    width: 44px;
-    height: 44px;
-  }
-  .ant-modal-root .ant-modal .ant-modal-header {
-    padding-right: 28px;
-    margin-bottom: 16px;
-  }
-  .ant-modal-root .ant-modal .ant-modal-footer {
-    display: flex;
-    gap: 10px;
-  }
-  .ant-modal-root .ant-modal .ant-modal-footer .ant-btn {
-    flex: 1;
-    margin: 0;
-  }
-  .ant-form-item .ant-form-item-label {
-    white-space: normal;
-  }
-  .ant-form-item .ant-form-item-label > label {
-    height: auto;
-  }
-  .ant-app .ant-segmented-item-label {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .lf-login {
-    background: var(--color-surface-card);
-  }
-  .login-box {
-    max-width: 370px;
-    padding: 8px;
-    border: 0;
-    box-shadow: none;
+    padding: var(--sp-6) var(--sp-5) var(--sp-4);
+    border: 1px solid var(--paper-edge);
+    background: var(--paper);
+    box-shadow: var(--shadow-tier-1);
   }
   .login-box h1 {
-    margin-top: 40px;
+    font-size: 24px;
+    margin-top: var(--sp-6);
   }
-  .login-help summary {
-    min-height: 48px;
-  }
-  .ant-message {
-    padding-top: var(--safe-top);
-  }
-  .ant-picker-dropdown {
-    max-width: calc(100vw - 12px);
+  .lf-login .login-box .ant-input {
+    font-size: 16px;
   }
 }
 @media (max-width: 359px) {
-  .lf-main,
-  .lf-bar {
-    padding-inline: max(12px, var(--safe-left)) max(12px, var(--safe-right));
+  .lf-content {
+    padding-inline: max(var(--sp-3), var(--safe-left)) max(var(--sp-3), var(--safe-right));
   }
   .lf-main h1,
   .lf-main h4.ant-typography {
-    font-size: 20px;
+    font-size: 21px;
+  }
+  .lf-dock {
+    gap: var(--sp-2);
+    left: max(var(--sp-3), var(--safe-left));
+    right: max(var(--sp-3), var(--safe-right));
+  }
+  .lf-dock .lf-fab {
+    width: 56px;
+    height: 56px;
   }
 }
 @media (max-height: 500px) and (max-width: 767px) {
-  .lf-bar {
-    position: static;
-  }
-  .lf-shell:has(input:focus, textarea:focus) .lf-tabs {
+  .lf-shell:has(input:focus, textarea:focus) .lf-dock {
     display: none;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .lf-tab[aria-current] .anticon {
+    animation: tab-arrive var(--time) var(--ease);
+  }
+  @keyframes tab-arrive {
+    0% {
+      transform: scale(0.88, 1.07);
+    }
+    58% {
+      transform: scale(1.06, 0.96);
+    }
+    100% {
+      transform: none;
+    }
+  }
+}
+
+.login-pref {
+  position: absolute;
+  top: calc(var(--safe-top) + 20px);
+  right: max(24px, var(--safe-right));
+}
+@media (max-height: 648px) {
+  .lf-login {
+    padding-top: calc(76px + var(--safe-top));
+  }
+}
+.lf-main .ant-card .ant-card-body:has(> .ant-table-wrapper:only-child) {
+  padding: 0;
+}
+
+/* Fade only the strip behind the floating controls. It never intercepts a scroll or tap. */
+@media (max-width: 767px) {
+  .lf-dock::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -20px calc(-1 * max(24px, var(--safe-right))) calc(-1 * (16px + var(--safe-bottom)))
+      calc(-1 * max(24px, var(--safe-left)));
+    background: linear-gradient(transparent, var(--color-surface-canvas) 64%);
+  }
+  .lf-tabs .lf-tab[aria-current] {
+    background: var(--accent-soft);
+  }
+  .lf-dock .lf-fab {
+    background-color: var(--paper);
+  }
+  .lf-main .month-stepper .ant-btn.ant-btn-icon-only {
+    min-width: 44px;
+  }
+}
+
+.lf-user .anticon-down {
+  margin-left: -4px;
+}
+.lf-rail .lf-link:active,
+.lf-dock .lf-tab:active {
+  transform: scale(0.97);
+}
 @media (prefers-reduced-motion: reduce) {
-  .lf-link,
-  .lf-record > summary .record-chevron {
-    transition: none;
+  .lf-rail .lf-link:active,
+  .lf-dock .lf-tab:active {
+    transform: none;
   }
 }

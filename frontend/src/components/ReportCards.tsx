@@ -102,8 +102,16 @@ export function SummaryStatCard({
 }: Status & { title: string; data?: MonthlySummary }) {
   const [hidden, setHidden] = useState(false);
   if (retry) return <LoadError label="收支汇总" retry={retry} />;
-  const amount = (key: keyof MonthlySummary) =>
-    !data || loading ? '—' : hidden ? '••••••' : yuan(data[key]);
+  const amount = (key: keyof MonthlySummary) => {
+    if (!data || loading) return <strong className="numeric">—</strong>;
+    if (hidden) return <strong className="numeric">••••••</strong>;
+    const text = formatMoney(data[key]);
+    return (
+      <strong className={`numeric${text.length > 10 ? ' wide-amount' : ''}`}>
+        <span className="unit">¥</span> <span className="amount-text">{text}</span>
+      </strong>
+    );
+  };
   return (
     <section aria-label="收支汇总" className="summary-strip" aria-busy={loading}>
       <div className="summary-balance">
@@ -117,21 +125,21 @@ export function SummaryStatCard({
             onClick={() => setHidden(!hidden)}
           />
         </div>
-        <strong className="numeric">{amount('balance')}</strong>
+        {amount('balance')}
       </div>
       <div className="summary-detail income">
         <div className="summary-caption">
           <ArrowDownOutlined />
           {title}收入
         </div>
-        <strong className="numeric">{amount('income')}</strong>
+        {amount('income')}
       </div>
       <div className="summary-detail expense">
         <div className="summary-caption">
           <ArrowUpOutlined />
           {title}支出
         </div>
-        <strong className="numeric">{amount('expense')}</strong>
+        {amount('expense')}
       </div>
     </section>
   );
@@ -218,17 +226,17 @@ function usePalette() {
   const dark = useThemeStore((s) => s.theme === 'dark');
   return useMemo(
     () => ({
-      text: dark ? '#c5d0e4' : '#596b85',
+      text: dark ? '#bacee0' : '#526477',
       line: dark ? '#324058' : '#e5eaf2',
-      surface: dark ? '#151f32' : '#ffffff',
-      income: dark ? '#3bd9ac' : '#058e6a',
-      expense: dark ? '#ff8295' : '#df5268',
+      surface: dark ? '#17212b' : '#ffffff',
+      income: dark ? '#3bd9ac' : '#138165',
+      expense: dark ? '#ff8295' : '#c75253',
       categories: dark
         ? [
             '#7c9eff',
             '#43c7c6',
             '#edb55f',
-            '#9d92fa',
+            '#8cacca',
             '#eb8396',
             '#6cb4f4',
             '#8ccca5',
@@ -236,15 +244,15 @@ function usePalette() {
             '#cab2f8',
           ]
         : [
-            '#416be5',
+            '#377fb9',
             '#24aaa8',
             '#eaa845',
-            '#8a74dc',
+            '#8f7859',
             '#e67588',
             '#579cdf',
             '#65b485',
             '#caa349',
-            '#bc82c7',
+            '#58797f',
           ],
     }),
     [dark],
@@ -269,6 +277,9 @@ function Plot({ option, height, label }: { option: EChartsOption; height: number
     const chart = echarts.init(element);
     instance.current = chart;
     // The parent can change width without a window resize, e.g. on rail collapse.
+    void document.fonts.ready.then(() => {
+      if (!chart.isDisposed()) chart.resize();
+    });
     const observer = new ResizeObserver(() => {
       if (element.clientWidth && element.clientHeight && !chart.isDisposed()) chart.resize();
     });
@@ -280,7 +291,14 @@ function Plot({ option, height, label }: { option: EChartsOption; height: number
     };
   }, []);
   useLayoutEffect(() => {
-    instance.current?.setOption({ ...option, animation: false }, { notMerge: true });
+    instance.current?.setOption(
+      {
+        ...option,
+        textStyle: { fontFamily: "'Noto Sans SC', 'Source Han Sans SC', sans-serif" },
+        animation: false,
+      },
+      { notMerge: true },
+    );
   }, [option]);
   return (
     <div ref={host} className="lf-chart" role="figure" aria-label={label} style={{ height }} />
@@ -487,7 +505,7 @@ export function BudgetCard({ month }: { month?: string }) {
   const items = status.data ?? [];
   return (
     <Panel
-      title={month ? `${month} 预算进度` : '月度预算'}
+      title={month ? `${month.slice(0, 4)} 年 ${Number(month.slice(-2))} 月预算` : '月度预算'}
       loading={status.isLoading}
       retry={status.isError ? () => void status.refetch() : undefined}
       action={

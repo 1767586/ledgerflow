@@ -11,7 +11,7 @@ export function DashboardPage() {
   return (
     <div className="dashboard">
       <div className="page-heading overview-heading">
-        <h1>仪表盘</h1>
+        <h1>收支概览</h1>
         <div className="month-stepper">
           {!current && (
             <Button type="link" onClick={() => setMonth(now.startOf('month'))}>
@@ -54,7 +54,7 @@ export function DashboardPage() {
           to: month.endOf('month').format('YYYY-MM-DD'),
         }}
       />
-      <p className="lf-footnote">仅统计有效账目。账户余额为当前值，近 30 天趋势不随月份切换。</p>
+      <p className="lf-footnote">仅统计有效账目。账户余额和近 30 天的收支趋势不随所选月份变化。</p>
     </div>
   );
 }

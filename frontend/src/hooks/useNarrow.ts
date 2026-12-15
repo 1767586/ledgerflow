@@ -19,3 +19,6 @@ export const usePhone = () => useMatches(phone);
 export const useTablet = () => useMatches(tablet);
 export const useCompactList = () => useMatches(compact);
 export const useReduceMotion = () => useMatches(motion);
+
+const transparency = window.matchMedia('(prefers-reduced-transparency: reduce)');
+export const useReducedTransparency = () => useMatches(transparency);

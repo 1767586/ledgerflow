@@ -1,0 +1,392 @@
+/* Reading surfaces are not filters. Only navigation chrome and temporary overlays blur. */
+.lf-main .ant-card,
+.login-box,
+.lf-first,
+.summary-strip {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow-tier-1);
+}
+.lf-main .ant-card .ant-card-head {
+  border: 0;
+  min-height: 0;
+  padding: var(--sp-5) var(--sp-6) 0;
+}
+.lf-main .ant-card .ant-card-head-title {
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.5;
+  white-space: normal;
+}
+.lf-main .ant-card-body {
+  padding: var(--sp-6);
+}
+.lf-rail,
+.ant-modal-root .ant-modal .ant-modal-content,
+.ant-drawer.lf-more .ant-drawer-content,
+.ant-dropdown .ant-dropdown-menu,
+.ant-popover .ant-popover-inner,
+.ant-picker-dropdown .ant-picker-panel-container,
+.ant-select-dropdown.ant-select-dropdown {
+  background-color: var(--fog);
+  background-image: none;
+  backdrop-filter: blur(36px) saturate(125%);
+  -webkit-backdrop-filter: blur(36px) saturate(125%);
+  isolation: isolate;
+  border: 1px solid var(--paper-edge);
+  box-shadow: var(--floated);
+}
+:is(
+  .lf-rail,
+  .ant-modal-content,
+  .lf-more .ant-drawer-content,
+  .ant-dropdown-menu,
+  .ant-popover-inner,
+  .ant-picker-panel-container,
+  .ant-select-dropdown
+)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--grain);
+  opacity: 0.025;
+  border-radius: inherit;
+}
+.ant-modal-content .ant-modal-header,
+.ant-drawer .ant-drawer-header,
+.ant-popover .ant-popover-title {
+  background: transparent;
+}
+.ant-modal-root .ant-modal-mask,
+.ant-drawer .ant-drawer-mask {
+  background: rgba(6, 13, 23, 0.36);
+}
+[data-theme='dark'] :is(.ant-modal-root .ant-modal-mask, .ant-drawer .ant-drawer-mask) {
+  background: rgba(0, 0, 0, 0.62);
+}
+.lens,
+.lf-tabs,
+.lf-rail a.lf-link[aria-current],
+.preset-group button[aria-pressed='true'],
+.ant-btn.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled),
+.ant-btn.ant-btn-default:not(.ant-btn-dangerous):not(:disabled),
+.tx-type .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled),
+.appearance-fields .ant-segmented-item-selected,
+.appearance-fields .ant-segmented-thumb {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lens);
+  color: var(--color-on-surface);
+  box-shadow: var(--lens-shadow);
+}
+.lens,
+.lf-tabs,
+.ant-btn.ant-btn-primary:not(:disabled),
+.ant-btn.ant-btn-default:not(:disabled) {
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+}
+/* Inside an overlay a single blurred plane already exists. */
+:is(.ant-modal, .ant-drawer, .ant-popover, .ant-dropdown, .lf-rail) :is(.ant-btn, .lens, .lf-link) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:is(
+  .lens,
+  .lf-tabs,
+  .lf-rail a.lf-link[aria-current],
+  .preset-group button[aria-pressed='true'],
+  .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled),
+  .ant-btn-default:not(.ant-btn-dangerous):not(:disabled),
+  .tx-type .ant-radio-button-wrapper-checked,
+  .appearance-fields .ant-segmented-item-selected
+)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  height: auto;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim);
+  opacity: 1;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+:where(
+  .ant-btn-primary,
+  .ant-btn-default,
+  .lf-link,
+  .lens,
+  .lf-tab,
+  .preset-group button,
+  .ant-radio-button-wrapper,
+  .ant-segmented-item
+) {
+  transition:
+    transform 175ms var(--ease),
+    background-color 175ms ease,
+    color 175ms ease;
+}
+.ant-btn.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+  font-weight: 620;
+  letter-spacing: 0;
+  box-shadow: var(--lens-shadow);
+}
+.ant-btn.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) .anticon,
+.lf-main .ant-btn-default:not(:disabled) .anticon {
+  color: var(--color-secondary);
+}
+.ant-btn.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover,
+.ant-btn.ant-btn-default:not(.ant-btn-dangerous):not(:disabled):hover {
+  background-color: var(--lens-idle);
+  color: var(--color-secondary);
+}
+.ant-btn.ant-btn-primary:not(.ant-btn-icon-only),
+.ant-btn.ant-btn-default:not(.ant-btn-icon-only) {
+  padding: 0 22px 1px;
+}
+.ant-btn.ant-btn-primary:has(.ant-btn-icon:first-child):not(.ant-btn-icon-only),
+.ant-btn.ant-btn-default:has(.ant-btn-icon:first-child):not(.ant-btn-icon-only) {
+  padding-left: 18px;
+}
+:is(
+  .lens,
+  .lf-tab,
+  .lf-link,
+  .ant-btn:not(:disabled),
+  .preset-group button,
+  .ant-segmented-item,
+  .ant-radio-button-wrapper
+):active {
+  transform: scale(0.965);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+      .lens,
+      .lf-tab,
+      .lf-link,
+      .lf-rail a.lf-link,
+      .preset-group button,
+      .ant-segmented-item,
+      .ant-radio-button-wrapper,
+      .ant-btn.ant-btn-primary,
+      .ant-btn.ant-btn-default
+    ):not(:disabled):hover {
+    background-image: radial-gradient(
+      112px circle at var(--mx, 50%) var(--my, 25%),
+      var(--reflection),
+      transparent 74%
+    );
+  }
+}
+:is(
+    .lens,
+    .lf-tab,
+    .lf-link,
+    .preset-group button,
+    .ant-segmented-item,
+    .ant-radio-button-wrapper,
+    .ant-btn.ant-btn-primary,
+    .ant-btn.ant-btn-default
+  ):not(:disabled):active {
+  background-image: radial-gradient(
+    96px circle at var(--mx, 50%) var(--my, 50%),
+    var(--reflection),
+    transparent 74%
+  );
+}
+.lf-main .ant-input-affix-wrapper,
+.lf-main .ant-picker:not(.ant-picker-borderless),
+.lf-main .ant-input-number-affix-wrapper,
+.lf-main .ant-input-number:not(.ant-input-number-affix-wrapper .ant-input-number),
+.ant-select.ant-select-outlined:not(.ant-select-customize-input) .ant-select-selector,
+.ant-modal .ant-input-number-affix-wrapper,
+.ant-modal .ant-input-affix-wrapper,
+.ant-form-item-control-input-content > :is(input.ant-input, textarea.ant-input),
+.login-box .ant-input-affix-wrapper,
+.appearance-fields .ant-segmented,
+.ant-input-textarea-affix-wrapper.ant-input-affix-wrapper {
+  background: var(--inner-tint);
+  border-color: transparent;
+  box-shadow: none;
+}
+:is(
+  .ant-input-affix-wrapper,
+  .ant-input-number-affix-wrapper,
+  .ant-input-number,
+  .ant-select,
+  .ant-picker
+):has(input:focus-visible:not([readonly])),
+.ant-form-item-control-input-content > :is(input, textarea):focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 1px;
+}
+.lf-main
+  .ant-form-item-has-error
+  :is(
+    .ant-input-affix-wrapper,
+    .ant-input-number,
+    .ant-select-selector,
+    .ant-input-number-affix-wrapper
+  ),
+.ant-modal .ant-form-item-has-error .ant-select-selector,
+.login-box .ant-form-item-has-error .ant-input-affix-wrapper {
+  border-color: var(--color-error);
+}
+.appearance-popover .ant-popover-inner {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-radius: 20px;
+}
+.appearance-sheet {
+  width: min(264px, calc(100vw - 84px));
+}
+.appearance-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+.appearance-head,
+.appearance-range > div:first-child,
+.appearance-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-weight: 500;
+}
+.appearance-head {
+  margin-bottom: var(--sp-3);
+  font-size: 16px;
+}
+.appearance-head .ant-btn {
+  width: 40px;
+  height: 40px;
+  margin: -4px -8px -4px 0;
+}
+.appearance-fields .ant-segmented {
+  padding: 4px;
+  border-radius: 28px;
+}
+.appearance-fields .ant-segmented-item,
+.appearance-fields .ant-segmented-item-label {
+  border-radius: 22px;
+}
+.appearance-fields .ant-segmented-item-label {
+  min-height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.appearance-fields .ant-segmented-item-selected {
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+.appearance-fields small,
+.appearance-fields .numeric {
+  color: var(--color-on-surface-variant);
+}
+.appearance-range .clarity-control {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--color-secondary);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.clarity-control:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.appearance-switch {
+  min-height: 36px;
+}
+.appearance-switch .ant-switch::after {
+  content: '';
+  inset: -10px -2px;
+  position: absolute;
+}
+@media (max-width: 767px) {
+  .lf-main .ant-card .ant-card-head {
+    padding: var(--sp-4) var(--sp-4) 0;
+  }
+  .appearance-head .ant-btn,
+  .appearance-fields .ant-segmented-item-label {
+    min-height: 44px;
+  }
+
+  .ant-btn.ant-btn-primary:not(.ant-btn-icon-only),
+  .ant-btn.ant-btn-default:not(.ant-btn-icon-only) {
+    padding-inline: 16px;
+  }
+}
+:root[data-reduce-transparency='true']
+  :is(
+    .ant-btn,
+    .lens,
+    .lf-tabs,
+    .lf-rail,
+    .ant-modal .ant-modal-content,
+    .ant-drawer.lf-more .ant-drawer-content,
+    .ant-dropdown .ant-dropdown-menu,
+    .ant-popover .ant-popover-inner,
+    .ant-picker-dropdown .ant-picker-panel-container,
+    .ant-select-dropdown
+  ) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-reduce-transparency='true']
+  :is(
+    .ant-btn-primary:not(:disabled),
+    .lf-link[aria-current],
+    .tx-type .ant-radio-button-wrapper-checked
+  ) {
+  background-color: var(--accent-soft);
+  color: var(--color-secondary);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  :root[data-theme] {
+    --fog: var(--paper-solid);
+    --rail-fog: var(--paper-solid);
+    --lens: var(--color-surface-subtle);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+      .lens,
+      .lf-tab,
+      .lf-link,
+      .lf-rail a.lf-link,
+      .preset-group button,
+      .ant-segmented-item,
+      .ant-radio-button-wrapper,
+      .ant-btn.ant-btn-primary,
+      .ant-btn.ant-btn-default
+    ):not(:disabled):is(:active, :hover) {
+    transform: none;
+    background-image: none;
+  }
+  .ant-btn,
+  .ant-segmented-item,
+  .ant-radio-button-wrapper,
+  .lens,
+  .lf-tab,
+  .lf-link,
+  .preset-group button,
+  .record-chevron {
+    transition: none !important;
+  }
+}
